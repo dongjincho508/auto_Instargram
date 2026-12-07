@@ -96,3 +96,18 @@ def test_does_not_mutate_and_normalizes(cfg, pickit):
     r = run_gate(d, pickit, cfg)
     assert d.model_dump() == before
     assert r.passed, r.reasons
+
+
+def test_first_beat_on_screen_must_match_hook(cfg, pickit):
+    d = load_draft("good.json")
+    d.beats[0].on_screen = "다른 자막"
+    assert any("첫 비트의 자막" in x for x in run_gate(d, pickit, cfg).reasons)
+
+
+def test_normalize_draft_is_public_and_cleans_text(cfg, pickit):
+    from agent.quality.gate import normalize_draft
+    d = load_draft("good.json")
+    d.caption = "가\u200b나 \u2014 \u201c다\u201d"
+    n = normalize_draft(d)
+    assert not any(c in n.caption for c in "\u200b\u2014\u201c\u201d")
+    assert d.caption != n.caption

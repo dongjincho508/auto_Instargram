@@ -25,7 +25,8 @@ def load_common_banned(voice_path: Path) -> list[str]:
     return words
 
 
-def _normalized(draft: ReelDraft) -> ReelDraft:
+def normalize_draft(draft: ReelDraft) -> ReelDraft:
+    """Typography-normalized copy of the draft; this is the text that ships."""
     n = normalize_typography
     return ReelDraft(
         hooks=[Hook(formula=h.formula, spoken=n(h.spoken), on_screen=n(h.on_screen)) for h in draft.hooks],
@@ -39,7 +40,7 @@ def _normalized(draft: ReelDraft) -> ReelDraft:
 def run_gate(
     draft: ReelDraft, app: AppProfile, cfg: Config, voice_path: Path = Path("brand/voice.md")
 ) -> GateResult:
-    d = _normalized(draft)
+    d = normalize_draft(draft)
     reasons: list[str] = []
 
     if len(d.hooks) != 3:
@@ -55,6 +56,8 @@ def run_gate(
             reasons.append(f"훅 점수 {hook_score:.0f}점이 기준 {cfg.hook_pass}점 미만입니다")
         if not d.beats or d.beats[0].spoken != d.hooks[d.chosen].spoken:
             reasons.append("첫 비트의 대사가 선택한 훅과 다릅니다. 첫 비트는 선택한 훅 문장 그대로여야 합니다")
+        if d.beats and d.beats[0].on_screen != d.hooks[d.chosen].on_screen:
+            reasons.append("첫 비트의 자막이 선택한 훅의 자막과 다릅니다. 첫 비트 자막은 선택한 훅 자막 그대로여야 합니다")
 
     total, beat_reasons = check_beats(
         d.beats, cfg.syllables_per_minute, cfg.min_seconds, cfg.max_seconds

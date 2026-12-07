@@ -123,3 +123,30 @@ def test_missing_parsed_output_is_failed_attempt(cfg, pickit, slot):
     draft, gate, attempts = write_reel(fake, cfg, pickit, slot)
     assert gate.passed and attempts == 2
     assert "모델 응답을 읽지 못했습니다: max_tokens" in fake.calls[1]["messages"][0]["content"]
+
+
+def test_write_reel_returns_normalized_draft(cfg, pickit, slot):
+    d = good_draft()
+    d.caption = "가\u200b나 \u2014 \u201c다\u201d"
+    draft, gate, _ = write_reel(FakeClient([d]), cfg, pickit, slot)
+    assert gate.passed, gate.reasons
+    assert not any(c in draft.caption for c in "\u200b\u2014\u201c\u201d")
+
+
+def test_retry_feeds_back_banned_phrase_reason(cfg, pickit, slot):
+    d = good_draft()
+    banned = pickit.banned_phrases[0]
+    d.caption = f"{d.caption} {banned}"
+    fake = FakeClient([d, good_draft()])
+    draft, gate, attempts = write_reel(fake, cfg, pickit, slot)
+    assert attempts == 2 and gate.passed
+    assert f"금지 표현 '{banned}'" in fake.calls[1]["messages"][0]["content"]
+
+
+def test_retry_feeds_back_too_many_eojeol_reason(cfg, pickit, slot):
+    d = good_draft()
+    d.beats[1].on_screen = "하나 둘 셋 넷 다섯 여섯 일곱"
+    fake = FakeClient([d, good_draft()])
+    draft, gate, attempts = write_reel(fake, cfg, pickit, slot)
+    assert attempts == 2 and gate.passed
+    assert "6어절을 넘습니다" in fake.calls[1]["messages"][0]["content"]

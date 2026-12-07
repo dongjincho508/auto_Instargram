@@ -9,7 +9,7 @@ import yaml
 
 from agent.config import Config, load_apps, load_config
 from agent.models import AppProfile, GateResult, PlanSlot, ReelDraft
-from agent.quality.gate import run_gate
+from agent.quality.gate import normalize_draft, run_gate
 
 _SKILL_FILES = [
     "ig-reel/SKILL.md",
@@ -116,6 +116,7 @@ def write_reel(
             result = GateResult(passed=False, hook_score=0.0, total_seconds=0.0, reasons=[reason])
             feedback = list(result.reasons)
             continue
+        draft = normalize_draft(draft)
         result = run_gate(draft, app, cfg)
         if result.passed:
             return draft, result, attempts
