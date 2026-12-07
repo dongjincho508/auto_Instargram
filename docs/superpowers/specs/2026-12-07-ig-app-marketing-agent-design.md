@@ -114,7 +114,7 @@ iOS 버전과 안내 웹페이지도 있다. iOS는 녹화하지 않고, 안내 
 | `planner` | 이번 주 슬롯별 앱과 문제 각도, 훅 유형 배정. 지난 성과와 중복 회피를 반영 | 앱 설정, 로그, 성과 → `runs/<주차>/plan.json` |
 | `scriptwriter` | Claude API로 훅 3개, 대본, 화면 자막, 캡션 작성. 시스템 프롬프트는 `.claude/skills/ig-reel`, `ig-caption`, `ig-human`의 SKILL.md와 `hooks.json`, 그리고 앱 설정으로 구성 | plan 슬롯 → `reel.json` |
 | `quality_gate` | `hookscore.py`, `beats.py`, `caption.py`, `detect.py` 실행. 기준 미달이면 사유와 함께 재작성 요청 | `reel.json` → 통과 / 실패 사유 |
-| `recorder` | GitHub Actions에서 안드로이드 에뮬레이터 실행 → APK 설치 → Maestro 시나리오 실행 → `adb screenrecord`로 녹화 | 앱, 시나리오 이름 → `raw.mp4` |
+| `recorder` | 웹앱은 Playwright 모바일 화면 녹화, 네이티브 앱은 에뮬레이터 + Maestro + `adb screenrecord` (6.3절) | 앱, 시나리오 이름 → `raw.mp4` |
 | `voice` | 대본 → 한국어 TTS 음성과 문장별 타이밍 | 대본 → `voice.wav`, `timings.json` |
 | `composer` | ffmpeg로 녹화 화면을 9:16에 맞추고, 대본 비트에 맞춰 컷과 확대를 넣고, 자막(ASS)·음성·음악을 합친다 | → `final.mp4`, `cover.jpg` |
 | `storage` | 영상과 커버를 공개 URL로 업로드 | → URL |
