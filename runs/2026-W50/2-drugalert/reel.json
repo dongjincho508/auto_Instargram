@@ -1,13 +1,69 @@
 {
-  "draft": null,
-  "gate": {
-    "passed": false,
-    "hook_score": 32.5,
-    "total_seconds": 26.727272727272727,
-    "reasons": [
-      "훅 점수 32점이 기준 50점 미만입니다",
-      "훅이 4.5초로 3초를 넘습니다"
+  "draft": {
+    "hooks": [
+      {
+        "formula": "#3 Nobody Tells You",
+        "spoken": "아무도 안 알려 준 방법, 매번 적으셨죠?",
+        "on_screen": "복용법, 아직 손으로 적나요?"
+      },
+      {
+        "formula": "#2 Negative Command",
+        "spoken": "복용법, 이제 손으로 적지 마세요.",
+        "on_screen": "복용법 손으로 적지 마세요"
+      },
+      {
+        "formula": "#16 The Verbatim Question",
+        "spoken": "약 세 개 알람, 매번 따로 맞추세요?",
+        "on_screen": "알람 세 개 따로?"
+      }
+    ],
+    "chosen": 0,
+    "beats": [
+      {
+        "spoken": "아무도 안 알려 준 방법, 매번 적으셨죠?",
+        "on_screen": "복용법, 아직 손으로 적나요?"
+      },
+      {
+        "spoken": "약 이름 적고, 하루 세 번 알람 맞추고.",
+        "on_screen": "약 이름 적고 알람 세 개"
+      },
+      {
+        "spoken": "그거 꽤 번거로우셨죠.",
+        "on_screen": "꽤 번거롭죠"
+      },
+      {
+        "spoken": "약알림에서 처방전 사진을 골라요.",
+        "on_screen": "처방전 사진 고르기"
+      },
+      {
+        "spoken": "약 이름과 복용법이 바로 인식돼요.",
+        "on_screen": "약 이름·복용법 자동 인식"
+      },
+      {
+        "spoken": "알람도 알아서 등록돼요. 손으로 적을 일이 없어요.",
+        "on_screen": "알람까지 자동 등록"
+      },
+      {
+        "spoken": "프로필 링크에서 받아 보세요.",
+        "on_screen": "프로필 링크에서 받기"
+      },
+      {
+        "spoken": "이제 복용법, 매번 적지 마세요.",
+        "on_screen": "이제 적지 마세요"
+      }
+    ],
+    "caption": "처방전 복용법, 이제 사진 한 장으로 넘기세요. 약알림은 프로필 링크에서 받을 수 있어요.\n\n약 이름 옮겨 적고, 하루 세 번 약 알람 맞추는 일. 생각보다 손이 많이 가죠.\n\n약알림에서 처방전 사진을 고르면 약 이름과 복용법이 인식되고, 복약 알림이 바로 등록돼요.\n\n부모님 약 챙기는 분들께도 편해요.\n\n#복약알림 #처방전 #약알람",
+    "hashtags": [
+      "#복약알림",
+      "#처방전",
+      "#약알람"
     ]
   },
-  "attempts": 3
+  "gate": {
+    "passed": true,
+    "hook_score": 80.0,
+    "total_seconds": 20.0,
+    "reasons": []
+  },
+  "attempts": 1
 }

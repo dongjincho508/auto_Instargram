@@ -9,8 +9,8 @@
     "hook_formula_hint": "4"
   },
   "status": "failed",
-  "reason": "대본 작성 실패: 훅 점수 45점이 기준 50점 미만입니다; 첫 비트의 자막이 선택한 훅의 자막과 다릅니다. 첫 비트 자막은 선택한 훅 자막 그대로여야 합니다; 훅이 3.1초로 3초를 넘습니다; 8번째 비트가 4.4초로 4초를 넘습니다",
-  "attempts": 3,
-  "seconds": null,
-  "hook_seconds": null
+  "reason": "녹화 실패: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".option:has-text(\\\"점심\\\")\")\n",
+  "attempts": 1,
+  "seconds": 26.5,
+  "hook_seconds": 2.7
 }

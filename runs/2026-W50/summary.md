@@ -2,8 +2,8 @@
 
 | 슬롯 | 앱 | 훅 | 훅 점수 | 훅 길이(초) | 길이(초) | 상태 | 실패 사유 |
 |---|---|---|---|---|---|---|---|
-| 0 mon | drugalert | 하루 세 번, 또 잊었다 | 60 | 2.6 | 22.0 | failed | 녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1. |
-| 1 tue | pickit |  | 45 | - | - | failed | 대본 작성 실패: 훅 점수 45점이 기준 50점 미만입니다 |
-| 2 wed | drugalert |  | 32 | - | - | failed | 대본 작성 실패: 훅 점수 32점이 기준 50점 미만입니다; 훅이 4.5초로 3초를 넘습니다 |
-| 3 thu | pickit |  | 45 | - | - | failed | 대본 작성 실패: 훅 점수 45점이 기준 50점 미만입니다; 첫 비트의 자막이 선택한 훅의 자막과 다릅니다. 첫 비트 자막은 선택한 훅 자막 그대로여야 합니다; 훅이 3.1초로 3초를 넘습니다; 8번째 비트가 4.4초로 4초를 넘습니다 |
-| 4 fri | drugalert |  | 45 | - | - | failed | 대본 작성 실패: 훅 점수 45점이 기준 50점 미만입니다; 첫 비트의 자막이 선택한 훅의 자막과 다릅니다. 첫 비트 자막은 선택한 훅 자막 그대로여야 합니다; 훅이 3.6초로 3초를 넘습니다; 2번째 비트가 5.3초로 4초를 넘습니다 |
+| 0 mon | drugalert | 세 번 중 한 번 깜빡 | 100 | 3.0 | 26.6 | failed | 녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1. |
+| 1 tue | pickit | 점심 고민 10분, 그만 | 100 | 3.6 | 27.9 | failed | 녹화 실패: Page.click: Timeout 30000ms exceeded. Call log: - waiting for locator(".option:has-text(\"점심\")") |
+| 2 wed | drugalert | 복용법, 아직 손으로 적나요? | 80 | 3.4 | 24.4 | failed | 녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1. |
+| 3 thu | pickit | 매번 아무거나, 그리고 침묵 | 80 | 2.7 | 26.5 | failed | 녹화 실패: Page.click: Timeout 30000ms exceeded. Call log: - waiting for locator(".option:has-text(\"점심\")") |
+| 4 fri | drugalert | 아침 약, 먹었나? | 80 | 3.2 | 28.4 | failed | 녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1. |

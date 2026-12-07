@@ -9,8 +9,8 @@
     "hook_formula_hint": "2"
   },
   "status": "failed",
-  "reason": "대본 작성 실패: 훅 점수 45점이 기준 50점 미만입니다",
-  "attempts": 3,
-  "seconds": null,
-  "hook_seconds": null
+  "reason": "녹화 실패: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".option:has-text(\\\"점심\\\")\")\n",
+  "attempts": 1,
+  "seconds": 27.9,
+  "hook_seconds": 3.6
 }

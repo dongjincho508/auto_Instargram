@@ -9,8 +9,8 @@
     "hook_formula_hint": "3"
   },
   "status": "failed",
-  "reason": "대본 작성 실패: 훅 점수 32점이 기준 50점 미만입니다; 훅이 4.5초로 3초를 넘습니다",
-  "attempts": 3,
-  "seconds": null,
-  "hook_seconds": null
+  "reason": "녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1.",
+  "attempts": 1,
+  "seconds": 24.4,
+  "hook_seconds": 3.4
 }

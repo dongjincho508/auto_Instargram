@@ -10,7 +10,7 @@
   },
   "status": "failed",
   "reason": "녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1.",
-  "attempts": 2,
-  "seconds": 22.0,
-  "hook_seconds": 2.6
+  "attempts": 1,
+  "seconds": 26.6,
+  "hook_seconds": 3.0
 }
