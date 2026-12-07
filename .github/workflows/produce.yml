@@ -19,17 +19,24 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: produce-${{ inputs.week }}
+  cancel-in-progress: false
+
 jobs:
   produce:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      GCP_TTS_CREDENTIALS_JSON: ${{ secrets.GCP_TTS_CREDENTIALS_JSON }}
-      APP_REPOS_TOKEN: ${{ secrets.APP_REPOS_TOKEN }}
-      GH_TOKEN: ${{ secrets.APP_REPOS_TOKEN }}
+      WEEK: ${{ inputs.week }}
+      ONLY: ${{ inputs.only }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate inputs
+        run: |
+          [[ "$WEEK" =~ ^[0-9]{4}-W[0-9]{2}$ ]] || { echo "invalid week: $WEEK" >&2; exit 1; }
+          [[ "$ONLY" =~ ^[a-z,]+$ ]] || { echo "invalid only: $ONLY" >&2; exit 1; }
 
       - name: Enable KVM
         run: |
@@ -62,13 +69,18 @@ jobs:
 
       - name: Produce videos (Android emulator)
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GCP_TTS_CREDENTIALS_JSON: ${{ secrets.GCP_TTS_CREDENTIALS_JSON }}
+          APP_REPOS_TOKEN: ${{ secrets.APP_REPOS_TOKEN }}
+          GH_TOKEN: ${{ secrets.APP_REPOS_TOKEN }}
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: python -m agent.produce --week ${{ inputs.week }} --only ${{ inputs.only }}
+          script: python -m agent.produce --week "$WEEK" --only "$ONLY"
 
       - name: Upload artifacts
         if: always()
@@ -87,10 +99,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add runs/
+          git ls-files -m -o --exclude-standard runs | { grep -E '\.(json|md|ass)$' || true; } | xargs -r -d '\n' git add --
           if git diff --cached --quiet; then
             echo "No run metadata changes."
           else
-            git commit -m "chore: run metadata ${{ inputs.week }}"
-            git push origin HEAD:"${GITHUB_REF_NAME}"
+            git commit -m "chore: run metadata $WEEK"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin HEAD:"$GITHUB_REF_NAME"
           fi

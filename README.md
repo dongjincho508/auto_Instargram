@@ -29,7 +29,8 @@ GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
 1. 저장소의 Actions 탭 → 왼쪽에서 **produce** 선택 → **Run workflow**
 2. `week`에 `2026-W50` 같은 ISO 주차를 입력 (필수)
 3. `only`는 기본값 `pickit,drugalert` (쉼표로 구분한 앱 id)
-4. 실행 시간은 에뮬레이터 부팅 포함 수십 분이며, 제한은 90분입니다.
+4. `workflow_dispatch` 워크플로는 파일이 **기본 브랜치에 머지된 뒤에야** Actions UI에 나타나고 API로 실행할 수 있습니다. 먼저 기본 브랜치에 머지하세요. 이후 다른 브랜치로 시험할 때는 `gh workflow run produce.yml --ref <브랜치> -f week=2026-W50 -f only=pickit,drugalert` 를 사용합니다.
+5. 실행 시간은 에뮬레이터 부팅 포함 수십 분이며, 제한은 90분입니다.
 
 로컬에서는 저장소 루트에서 `python -m agent.produce --week 2026-W50 --only pickit,drugalert` 로 실행합니다.
 테스트는 `pip install -e '.[dev]'` 후 `pytest -q` (ffmpeg와 Playwright chromium 필요)이며, push와 PR마다 `test` 워크플로가 실행합니다.
