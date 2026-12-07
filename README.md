@@ -1,1 +1,46 @@
 # auto_Instargram
+
+앱 7개(PickIt, DrugAlert 등)의 인스타그램 릴스를 주 단위로 자동 제작하는 에이전트입니다.
+
+## 1단계가 하는 일
+
+GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
+
+1. 앱별 시나리오에 따라 Android 에뮬레이터에서 앱 화면을 Maestro로 녹화
+2. Claude로 한국어 대본 작성 및 훅 점수 검사 (`hook_pass` 이상만 통과)
+3. Google Cloud TTS로 음성 생성, 자막(ass) 생성
+4. ffmpeg로 `final.mp4`(1080x1920, 30fps, 15~45초)와 `cover.jpg`, `summary.md` 합성
+5. 영상은 Artifacts로 업로드하고, `runs/`의 메타데이터(json, md, ass)는 `github-actions[bot]`이 커밋
+
+인스타그램 게시는 하지 않습니다(2단계 범위). 1단계의 목적은 영상 품질 확인입니다.
+
+## 필요한 시크릿
+
+저장소 Settings → Secrets and variables → Actions → New repository secret 에서 3개를 등록합니다.
+
+| 이름 | 용도 | 만드는 방법 |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | 대본 생성 | [Anthropic Console](https://console.anthropic.com) → API Keys → Create Key 후 값을 복사 |
+| `GCP_TTS_CREDENTIALS_JSON` | 한국어 음성 합성 | Google Cloud 프로젝트에서 Cloud Text-to-Speech API를 사용 설정 → IAM 및 관리자 → 서비스 계정 생성 → 키 → 키 추가 → JSON. 내려받은 JSON 파일 내용을 **통째로** 붙여넣기 |
+| `APP_REPOS_TOKEN` | 앱 소스 저장소 클론 | GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access는 앱 7개 저장소(`dongjincho508/DrugAlert` 등)만 선택하고, Permissions → Repository → Contents를 **Read-only**로 설정 |
+
+## 수동 실행
+
+1. 저장소의 Actions 탭 → 왼쪽에서 **produce** 선택 → **Run workflow**
+2. `week`에 `2026-W50` 같은 ISO 주차를 입력 (필수)
+3. `only`는 기본값 `pickit,drugalert` (쉼표로 구분한 앱 id)
+4. 실행 시간은 에뮬레이터 부팅 포함 수십 분이며, 제한은 90분입니다.
+
+로컬에서는 저장소 루트에서 `python -m agent.produce --week 2026-W50 --only pickit,drugalert` 로 실행합니다.
+테스트는 `pip install -e '.[dev]'` 후 `pytest -q` (ffmpeg와 Playwright chromium 필요)이며, push와 PR마다 `test` 워크플로가 실행합니다.
+
+## 결과 확인
+
+실행 페이지(Actions → 해당 run) 맨 아래 **Artifacts**에서 `produce-<week>`를 내려받습니다.
+압축을 풀면 `final.mp4`(미리보기 영상), `cover.jpg`, `summary.md`(훅 점수와 실패 슬롯 사유)가 있습니다. 보관 기간은 14일입니다.
+
+## 알려진 임시 상태
+
+- `assets/music`의 배경음악은 직접 생성한 임시 음원입니다. **실제 게시 전에 라이선스가 있는 곡으로 교체해야 합니다.**
+- PickIt, DrugAlert 시나리오는 첫 실행 전까지 검증되지 않았습니다. 첫 dry run에서 실패하는 슬롯이 있으면 `summary.md`의 사유를 보고 수정합니다.
+- 주간 자동 실행(`schedule`)은 1단계 동안 `produce.yml`에서 주석 처리되어 있습니다.
