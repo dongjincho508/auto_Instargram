@@ -42,6 +42,14 @@ appId: com.drugalert.app
 - scrollUntilVisible:
     element: "약 .*개 등록하고 알람 설정"
 - tapOn: "약 .*개 등록하고 알람 설정"
-- assertVisible: "오늘의 복용.*"
+# Home card after registering: "다음 복용 시간" / "아직 안 드신 약" (or "오늘의 복용" when all done).
+- runFlow:
+    when:
+      visible: "(허용|Allow)"
+    commands:
+      - tapOn: "(허용|Allow)"
+- extendedWaitUntil:
+    visible: "(다음 복용 시간|아직 안 드신 약|오늘의 복용.*)"
+    timeout: 15000
 - tapOn: "약 관리"
 - assertVisible: "내 약 관리"

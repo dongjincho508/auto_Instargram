@@ -35,6 +35,8 @@ def record_web(scenario_file: Path, out: Path, executable_path: str | None = Non
                 device_scale_factor=3,
                 record_video_dir=tmp,
                 record_video_size={"width": 1080, "height": 1920},
+                # Some sites (PickIt /play) open their app screen only for their own app's webview UA.
+                **({"user_agent": scen["user_agent"]} if scen.get("user_agent") else {}),
             )
             page = ctx.new_page()
             page.goto(scen["url"])
