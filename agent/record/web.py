@@ -59,9 +59,11 @@ def record_web(scenario_file: Path, out: Path, executable_path: str | None = Non
             webm = Path(tmp) / "raw.webm"
             video.save_as(str(webm))
             browser.close()
-        subprocess.run(
+        proc = subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm),
              "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
              "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-an", str(out)],
-            check=True)
+            capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"ffmpeg conversion failed: {proc.stderr}")
     return out
