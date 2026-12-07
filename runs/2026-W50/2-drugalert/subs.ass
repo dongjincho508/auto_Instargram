@@ -1,0 +1,22 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.33,Default,,0,0,0,,{\an5\pos(485,1150)}약 알람 세 개, 매번 직접?
+Dialogue: 0,0:00:03.33,0:00:06.52,Default,,0,0,0,,{\an5\pos(485,1150)}복용법 옮겨 적기
+Dialogue: 0,0:00:06.52,0:00:10.56,Default,,0,0,0,,{\an5\pos(485,1150)}알람 하나씩 맞추기
+Dialogue: 0,0:00:10.56,0:00:13.86,Default,,0,0,0,,{\an5\pos(485,1150)}처방전 사진 고르기
+Dialogue: 0,0:00:13.86,0:00:16.98,Default,,0,0,0,,{\an5\pos(485,1150)}약 이름 자동 인식
+Dialogue: 0,0:00:16.98,0:00:19.43,Default,,0,0,0,,{\an5\pos(485,1150)}알람 자동 등록
+Dialogue: 0,0:00:19.43,0:00:23.16,Default,,0,0,0,,{\an5\pos(485,1150)}옮겨 적기 끝
+Dialogue: 0,0:00:23.16,0:00:25.43,Default,,0,0,0,,{\an5\pos(485,1150)}프로필 링크 확인
+Dialogue: 0,0:00:25.43,0:00:28.63,Default,,0,0,0,,{\an5\pos(485,1150)}약 알람, 이제 자동

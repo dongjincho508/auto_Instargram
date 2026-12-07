@@ -1,0 +1,22 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.07,Default,,0,0,0,,{\an5\pos(485,1150)}약 먹었나? 또 헷갈림
+Dialogue: 0,0:00:03.07,0:00:05.28,Default,,0,0,0,,{\an5\pos(485,1150)}매번 다른 복용 시간
+Dialogue: 0,0:00:05.28,0:00:07.91,Default,,0,0,0,,{\an5\pos(485,1150)}처방전 사진 한 장
+Dialogue: 0,0:00:07.91,0:00:10.89,Default,,0,0,0,,{\an5\pos(485,1150)}약 이름·복용법 자동 인식
+Dialogue: 0,0:00:10.89,0:00:13.71,Default,,0,0,0,,{\an5\pos(485,1150)}알람 바로 등록
+Dialogue: 0,0:00:13.71,0:00:17.72,Default,,0,0,0,,{\an5\pos(485,1150)}정해진 시각에 알람
+Dialogue: 0,0:00:17.72,0:00:20.61,Default,,0,0,0,,{\an5\pos(485,1150)}옮겨 적기 끝
+Dialogue: 0,0:00:20.61,0:00:23.66,Default,,0,0,0,,{\an5\pos(485,1150)}프로필 링크에서 받기
+Dialogue: 0,0:00:23.66,0:00:28.24,Default,,0,0,0,,{\an5\pos(485,1150)}약 먹었나? 이제 알람이 챙겨요

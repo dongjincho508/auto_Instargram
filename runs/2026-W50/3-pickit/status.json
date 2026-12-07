@@ -8,9 +8,9 @@
     "scenario_id": "pickit-menu-yes-no",
     "hook_formula_hint": "4"
   },
-  "status": "failed",
-  "reason": "녹화 실패: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".option:has-text(\\\"점심\\\")\")\n",
-  "attempts": 1,
-  "seconds": 26.5,
-  "hook_seconds": 2.7
+  "status": "done",
+  "reason": "",
+  "attempts": 2,
+  "seconds": 25.3,
+  "hook_seconds": 3.1
 }

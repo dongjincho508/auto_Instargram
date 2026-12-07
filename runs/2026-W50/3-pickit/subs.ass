@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.09,Default,,0,0,0,,{\an5\pos(485,1150)}매번 아무거나라고 하세요?
+Dialogue: 0,0:00:03.09,0:00:05.75,Default,,0,0,0,,{\an5\pos(485,1150)}결국 둘 다 아무거나
+Dialogue: 0,0:00:05.75,0:00:08.56,Default,,0,0,0,,{\an5\pos(485,1150)}어색한 10분
+Dialogue: 0,0:00:08.56,0:00:11.92,Default,,0,0,0,,{\an5\pos(485,1150)}질문 4개에 답하기
+Dialogue: 0,0:00:11.92,0:00:15.16,Default,,0,0,0,,{\an5\pos(485,1150)}예/아니오로 짧게
+Dialogue: 0,0:00:15.16,0:00:18.10,Default,,0,0,0,,{\an5\pos(485,1150)}4번 만에 오늘의 메뉴
+Dialogue: 0,0:00:18.10,0:00:21.46,Default,,0,0,0,,{\an5\pos(485,1150)}아무거나 말고 메뉴 이름
+Dialogue: 0,0:00:21.46,0:00:24.98,Default,,0,0,0,,{\an5\pos(485,1150)}메뉴 물으면? 프로필 링크 픽잇

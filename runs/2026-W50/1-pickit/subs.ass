@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.13,Default,,0,0,0,,{\an5\pos(485,1150)}점심 고민 10분, 그만
+Dialogue: 0,0:00:03.13,0:00:06.68,Default,,0,0,0,,{\an5\pos(485,1150)}12시, 또 뭐 먹지?
+Dialogue: 0,0:00:06.68,0:00:10.12,Default,,0,0,0,,{\an5\pos(485,1150)}아무거나 = 시간만 감
+Dialogue: 0,0:00:10.12,0:00:12.95,Default,,0,0,0,,{\an5\pos(485,1150)}질문 4개면 끝
+Dialogue: 0,0:00:12.95,0:00:16.14,Default,,0,0,0,,{\an5\pos(485,1150)}예, 아니오로 툭툭
+Dialogue: 0,0:00:16.14,0:00:19.74,Default,,0,0,0,,{\an5\pos(485,1150)}4단계 끝, 오늘의 메뉴
+Dialogue: 0,0:00:19.74,0:00:22.76,Default,,0,0,0,,{\an5\pos(485,1150)}프로필 링크에서 픽잇
+Dialogue: 0,0:00:22.76,0:00:26.01,Default,,0,0,0,,{\an5\pos(485,1150)}10분 말고 4단계

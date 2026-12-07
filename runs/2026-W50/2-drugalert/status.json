@@ -8,9 +8,9 @@
     "scenario_id": "drugalert-scan-prescription",
     "hook_formula_hint": "3"
   },
-  "status": "failed",
-  "reason": "녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1.",
+  "status": "done",
+  "reason": "",
   "attempts": 1,
-  "seconds": 24.4,
-  "hook_seconds": 3.4
+  "seconds": 28.9,
+  "hook_seconds": 3.3
 }
