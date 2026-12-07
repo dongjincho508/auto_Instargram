@@ -1,7 +1,10 @@
 # UNVERIFIED against the live site (blocked in the authoring sandbox); selectors come from
 # the pickit source (src/app/play/page.tsx). Verified in the Task 11 workflow run.
 # Location button is deliberately never clicked.
+# /play redirects normal browsers to /app; the app's webview appends "PickitApp/1.0" to its UA
+# (pickit android-app/capacitor.config.json, src/lib/app-gate.ts), so the recorder sends the same.
 url: https://pickit.insumore.co.kr/play
+user_agent: "Mozilla/5.0 (Linux; Android 14; Pixel 6 Build/AP2A.240805.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36 PickitApp/1.0"
 steps:
   - wait: 1.0
   - click: '.option:has-text("점심")'
