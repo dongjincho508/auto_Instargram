@@ -261,3 +261,16 @@ def test_failed_script_saves_last_draft_and_hook(cfg, deps, apps, tmp_path):
     summary = (tmp_path / "runs" / "2026-W50" / "summary.md").read_text(encoding="utf-8")
     hook = bad["hooks"][bad["chosen"]]["on_screen"]
     assert hook in summary
+
+
+def test_slideshow_recorder_gets_voice_length(cfg, deps, apps):
+    seen = []
+
+    def slides(scenario, out, seconds=None):
+        seen.append(seconds)
+        return fake_rec(scenario, out)
+
+    deps.recorders["web"] = slides
+    res = run(cfg, deps, apps)
+    assert all(r.status == "done" for r in res)
+    assert seen and all(abs(s - r.seconds) < 0.05 for s, r in zip(seen, res))

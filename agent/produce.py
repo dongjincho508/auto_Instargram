@@ -1,5 +1,6 @@
 """Weekly production orchestrator: plan -> script -> voice -> record -> compose."""
 import argparse
+import inspect
 import json
 import os
 import subprocess
@@ -35,15 +36,15 @@ def default_deps(cfg: Config) -> Deps:
     token = os.environ.get("APP_REPOS_TOKEN", "")
     apk_dir = Path(cfg.runs_dir) / "apks"
 
-    def web(sc: Scenario, out: Path) -> Path:
-        return record_web(Path(sc.file), out)
+    def web(sc: Scenario, out: Path, seconds: float | None = None) -> Path:
+        return record_web(Path(sc.file), out, seconds=seconds)
 
     def android(sc: Scenario, out: Path) -> Path:
         apk = fetch_apk(sc.apk, apk_dir, token)
         return record_android(apk, Path(sc.file), out, [Path(f) for f in sc.fixtures])
 
-    def mockup(sc: Scenario, out: Path) -> Path:
-        return mockup_video(Path(sc.file), 45.0, out)
+    def mockup(sc: Scenario, out: Path, seconds: float | None = None) -> Path:
+        return mockup_video(Path(sc.file), seconds or 45.0, out)
 
     return Deps(client=anthropic.Anthropic(), tts=GoogleTTS(cfg.tts_voice, cfg.tts_speaking_rate),
                 recorders={"web": web, "android": android, "mockup": mockup}, apk_token=token)
@@ -99,7 +100,7 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
             raise StageError(f"음성 길이 {seconds:.1f}초가 {cfg.min_seconds}~{cfg.max_seconds}초 범위를 벗어납니다")
         raw = d / "raw" / "raw.mp4"
         raw.parent.mkdir(exist_ok=True)
-        raw = _stage("녹화", lambda: deps.recorders[scenario.kind](scenario, raw))
+        raw = _stage("녹화", lambda: _record(deps.recorders[scenario.kind], scenario, raw, total + TAIL))
 
         def compose():
             fitted = fit_video(raw, total + 0.3, d / "fitted.mp4")
@@ -120,6 +121,13 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
     except Exception as e:  # noqa: BLE001
         return SlotResult(slot=slot, status="failed", attempts=attempts, reason=f"제작 실패: {e}",
                           seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
+
+
+def _record(recorder, scenario: Scenario, out: Path, seconds: float) -> Path:
+    """Slideshow recorders take the voice length; screen recorders ignore it."""
+    if "seconds" in inspect.signature(recorder).parameters:
+        return recorder(scenario, out, seconds=seconds)
+    return recorder(scenario, out)
 
 
 def _last_len(voice: Path, starts: list[float]) -> float:
