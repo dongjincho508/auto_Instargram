@@ -32,6 +32,8 @@ jobs:
       ONLY: ${{ inputs.only }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Validate inputs
         run: |
@@ -64,6 +66,7 @@ jobs:
 
       - name: Install Maestro
         run: |
+          export MAESTRO_VERSION=1.40.0
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
@@ -96,7 +99,10 @@ jobs:
 
       - name: Commit run metadata
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git ls-files -m -o --exclude-standard runs | { grep -E '\.(json|md|ass)$' || true; } | xargs -r -d '\n' git add --

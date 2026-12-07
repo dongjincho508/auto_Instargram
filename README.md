@@ -6,9 +6,9 @@
 
 GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
 
-1. 앱별 시나리오에 따라 Android 에뮬레이터에서 앱 화면을 Maestro로 녹화
-2. Claude로 한국어 대본 작성 및 훅 점수 검사 (`hook_pass` 이상만 통과)
-3. Google Cloud TTS로 음성 생성, 자막(ass) 생성
+1. Claude로 한국어 대본 작성 및 훅 점수 검사 (`hook_pass` 이상만 통과)
+2. Google Cloud TTS로 음성 생성, 자막(ass) 생성
+3. 앱별 시나리오에 따라 Android 에뮬레이터에서 앱 화면을 Maestro로 녹화
 4. ffmpeg로 `final.mp4`(1080x1920, 30fps, 15~45초)와 `cover.jpg`, `summary.md` 합성
 5. 영상은 Artifacts로 업로드하고, `runs/`의 메타데이터(json, md, ass)는 `github-actions[bot]`이 커밋
 

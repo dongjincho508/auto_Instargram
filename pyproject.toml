@@ -17,8 +17,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest", "pillow"]
 
-[tool.setuptools]
-packages = ["agent"]
+[tool.setuptools.packages.find]
+include = ["agent*"]
+
+[tool.setuptools.package-data]
+"agent.quality" = ["slop_ko.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

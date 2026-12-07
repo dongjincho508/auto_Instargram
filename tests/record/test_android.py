@@ -96,3 +96,19 @@ def test_success_returns_out(tmp_path):
          patch("agent.record.android.time.sleep"), \
          patch("agent.record.android.time.monotonic", lambda: next(times)):
         assert android.record_android(Path("a.apk"), Path("f.yaml"), tmp_path / "o.mp4", []) == tmp_path / "o.mp4"
+
+
+def test_fixtures_trigger_media_scan(tmp_path):
+    calls = []
+    times = iter([0.0, 5.0])
+    with patch("agent.record.android.subprocess.run", _run_factory(calls, pull_out=b"x")), \
+         patch("agent.record.android.subprocess.Popen"), \
+         patch("agent.record.android.time.sleep"), \
+         patch("agent.record.android.time.monotonic", lambda: next(times)):
+        android.record_android(Path("a.apk"), Path("f.yaml"), tmp_path / "o.mp4", [Path("x/p.jpg")])
+    scan = ["adb", "shell", "content", "call", "--method", "scan_volume",
+            "--uri", "content://media", "--arg", "external_primary"]
+    assert scan in calls
+    assert any(c[:5] == ["adb", "shell", "am", "broadcast", "-a"] for c in calls)
+    assert calls.index(["adb", "push", "x/p.jpg", "/sdcard/Pictures/"]) < calls.index(scan) < calls.index(
+        ["adb", "install", "-r", "a.apk"])

@@ -7,3 +7,5 @@ runs/**/raw/
 __pycache__/
 *.egg-info/
 .pytest_cache/
+*.apk
+runs/apks/

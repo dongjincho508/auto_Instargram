@@ -27,6 +27,10 @@ def record_android(apk: Path, flow: Path, out: Path, fixtures: list[Path]) -> Pa
         subprocess.run(
             ["adb", "shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
              "-d", f"file:///sdcard/Pictures/{Path(f).name}"], check=True)
+    if fixtures:
+        subprocess.run(
+            ["adb", "shell", "content", "call", "--method", "scan_volume",
+             "--uri", "content://media", "--arg", "external_primary"], check=True)
     recorder = None
     started = 0.0
     elapsed = 0.0
