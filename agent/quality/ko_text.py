@@ -12,7 +12,7 @@ _CLOCK_SYLLABLES = 3  # "여덟 시" style reading
 _ENGLISH_WORD_SYLLABLES = 2
 
 
-def _group_syllables(group: str, is_marked_group: bool) -> int:
+def _group_syllables(group: str, is_man_group: bool) -> int:
     """Syllables for one <=4-digit group (digits + place names)."""
     n = len(group)
     total = 0
@@ -26,8 +26,8 @@ def _group_syllables(group: str, is_marked_group: bool) -> int:
             total += 1  # place name only ("십", "백", "천")
         else:
             total += 2  # digit name + place name
-    # A lone 1 before 만/억 is not spoken ("만", "억", not "일만").
-    if is_marked_group and int(group) == 1:
+    # A lone 1 before 만 is not spoken ("만", not "일만"); 일억, 일조 are spoken.
+    if is_man_group and int(group) == 1:
         return 0
     return total
 
@@ -44,7 +44,7 @@ def _number_syllables(raw: str) -> int:
     for idx, group in enumerate(groups):
         if int(group) == 0:
             continue
-        total += _group_syllables(group, idx > 0)
+        total += _group_syllables(group, idx == 1)
         if idx > 0:
             total += 1  # 만 / 억 / 조 ...
     return total

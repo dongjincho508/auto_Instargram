@@ -42,7 +42,7 @@ def test_man_group():
 
 
 def test_eok_group():
-    assert syllables("100,000,000") == 1  # 억
+    assert syllables("100,000,000") == 2  # 일억
     assert syllables("250,000,000") == 5  # 이억오천만
 
 
