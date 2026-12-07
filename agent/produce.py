@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from agent.compose import build_ass, compose_reel, fit_video, probe
+from agent.compose import TAIL, build_ass, compose_reel, fit_video, probe
 from agent.config import Config, load_apps, load_config
 from agent.models import AppProfile, PlanSlot, Scenario, SlotResult
 from agent.planner import plan_week
@@ -89,7 +89,12 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
         _write_json(d / "reel.json", {"draft": draft.model_dump(), **info})
         voice, starts = _stage("음성 합성", lambda: synthesize_beats(deps.tts, draft.beats, d))
         total = _stage("음성 합성", lambda: starts[-1] + _last_len(voice, starts))
-        info["seconds"] = round(total, 1)
+        seconds = round(total + TAIL, 1)
+        hook_seconds = round(starts[1], 1) if len(starts) > 1 else seconds
+        info["seconds"] = seconds
+        info["hook_seconds"] = hook_seconds
+        if not cfg.min_seconds <= total + TAIL <= cfg.max_seconds:
+            raise StageError(f"음성 길이 {seconds:.1f}초가 {cfg.min_seconds}~{cfg.max_seconds}초 범위를 벗어납니다")
         raw = d / "raw" / "raw.mp4"
         raw.parent.mkdir(exist_ok=True)
         raw = _stage("녹화", lambda: deps.recorders[scenario.kind](scenario, raw))
@@ -105,27 +110,37 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
                            check=True, capture_output=True)
 
         _stage("합성", compose)
-        return SlotResult(slot=slot, status="done", attempts=attempts), info
+        return SlotResult(slot=slot, status="done", attempts=attempts,
+                          seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
     except StageError as e:
-        return SlotResult(slot=slot, status="failed", attempts=attempts, reason=str(e)), info
+        return SlotResult(slot=slot, status="failed", attempts=attempts, reason=str(e),
+                          seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
     except Exception as e:  # noqa: BLE001
-        return SlotResult(slot=slot, status="failed", attempts=attempts, reason=f"제작 실패: {e}"), info
+        return SlotResult(slot=slot, status="failed", attempts=attempts, reason=f"제작 실패: {e}",
+                          seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
 
 
 def _last_len(voice: Path, starts: list[float]) -> float:
     return probe(voice)["duration"] - starts[-1]
 
 
+def _clean_reason(reason: str, limit: int = 200) -> str:
+    text = " ".join(reason.split()).replace("|", "\\|")
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
 def _summary(week: str, results: list[SlotResult], infos: dict[int, dict]) -> str:
-    rows = ["| 슬롯 | 앱 | 훅 | 훅 점수 | 길이(초) | 상태 | 실패 사유 |", "|---|---|---|---|---|---|---|"]
+    rows = ["| 슬롯 | 앱 | 훅 | 훅 점수 | 훅 길이(초) | 길이(초) | 상태 | 실패 사유 |",
+            "|---|---|---|---|---|---|---|---|"]
     for r in results:
         i = infos.get(r.slot.index, {})
         g = i.get("gate", {})
-        hook = str(i.get("hook", "")).replace("|", "/")
+        hook = " ".join(str(i.get("hook", "")).split()).replace("|", "/")
         score = f"{g['hook_score']:.0f}" if "hook_score" in g else "-"
-        secs = i.get("seconds", "-")
-        rows.append(f"| {r.slot.index} {r.slot.day} | {r.slot.app_id} | {hook} | {score} | {secs} "
-                    f"| {r.status} | {r.reason.replace('|', '/')} |")
+        secs = r.seconds if r.seconds is not None else i.get("seconds", "-")
+        hook_secs = r.hook_seconds if r.hook_seconds is not None else "-"
+        rows.append(f"| {r.slot.index} {r.slot.day} | {r.slot.app_id} | {hook} | {score} | {hook_secs} "
+                    f"| {secs} | {r.status} | {_clean_reason(r.reason)} |")
     return f"# {week} 제작 결과\n\n" + "\n".join(rows) + "\n"
 
 
@@ -140,7 +155,15 @@ def produce_week(cfg: Config, week: str, deps: Deps, only_apps: list[str] | None
         plan = [PlanSlot(**s) for s in json.loads(plan_file.read_text(encoding="utf-8"))]
     else:
         plan = plan_week(apps, cfg, week, _history(runs, week), only_apps)
-        _write_json(plan_file, [s.model_dump() for s in plan])
+        if plan:  # never persist an empty plan: it would block re-planning
+            _write_json(plan_file, [s.model_dump() for s in plan])
+    if only_apps:
+        planned = {s.app_id for s in plan}
+        missing = [a for a in only_apps if a not in planned]
+        if plan_file.exists() and missing:
+            print(f"경고: 저장된 계획({plan_file})에 없는 앱이 있습니다: {', '.join(missing)}. "
+                  f"저장된 계획을 그대로 사용합니다. 다시 계획하려면 {plan_file}을 삭제하세요.",
+                  file=sys.stderr)
 
     results: list[SlotResult] = []
     infos: dict[int, dict] = {}
@@ -155,6 +178,8 @@ def produce_week(cfg: Config, week: str, deps: Deps, only_apps: list[str] | None
             if prev.status == "done":
                 results.append(prev)
                 infos[slot.index] = _load_info(reel_f)
+                if prev.seconds is not None:
+                    infos[slot.index]["seconds"] = prev.seconds
                 continue
         reel_f.unlink(missing_ok=True)  # drop stale draft from an earlier attempt
         if slot.app_id not in apps:
@@ -193,9 +218,15 @@ def main(argv: list[str] | None = None) -> int:
     os.chdir(cfg_path.parent)
     cfg = load_config(cfg_path)
     only = [a for a in args.only.split(",") if a] or None
-    results = produce_week(cfg, args.week, default_deps(cfg), only)
+    apps = load_apps(Path("apps"))
+    if only:
+        unknown = [a for a in only if a not in apps]
+        if unknown:
+            print(f"알 수 없는 앱: {', '.join(unknown)} (가능: {', '.join(sorted(apps))})", file=sys.stderr)
+            return 2
+    results = produce_week(cfg, args.week, default_deps(cfg), only, apps=apps)
     print((Path(cfg.runs_dir) / args.week / "summary.md").read_text(encoding="utf-8"))
-    return 1 if results and all(r.status == "failed" for r in results) else 0
+    return 1 if not results or all(r.status == "failed" for r in results) else 0
 
 
 if __name__ == "__main__":

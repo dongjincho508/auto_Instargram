@@ -165,3 +165,83 @@ def test_history_reads_earlier_weeks_only(tmp_path):
         (tmp_path / w).mkdir()
         (tmp_path / w / "plan.json").write_text(json.dumps([s.model_dump()]))
     assert len(_history(tmp_path, "2026-W50")) == 1
+
+
+def test_shipped_files_have_no_machine_typography(cfg, deps, apps, tmp_path):
+    bad = "\u200b\u2014\u201c\u201d"
+    orig = CountingClient._parse
+
+    def parse(self, **kw):
+        r = orig(self, **kw)
+        r.parsed_output.caption = "가" + bad + "나"
+        return r
+
+    CountingClient._parse = parse
+    deps.client = CountingClient()
+    try:
+        res = run(cfg, deps, apps)
+    finally:
+        CountingClient._parse = orig
+    assert all(r.status == "done" for r in res)
+    d = next((tmp_path / "runs/2026-W50").glob("0-*"))
+    for n in ("reel.json", "subs.ass"):
+        text = (d / n).read_text(encoding="utf-8")
+        assert not any(c in text for c in bad), n
+    assert not any(c in (d / "reel.json").read_text(encoding="utf-8") for c in "\u200b\u2014")
+
+
+def test_voice_length_out_of_range_fails_stage(cfg, deps, apps):
+    deps.tts = FakeTTS(spm=100)  # real voice much slower than the gate's estimate
+    res = run(cfg, deps, apps)
+    assert all(r.status == "failed" and "음성 길이" in r.reason for r in res)
+    assert all("범위를 벗어납니다" in r.reason for r in res)
+
+
+def test_voice_length_recorded_in_status(cfg, deps, apps, tmp_path):
+    res = run(cfg, deps, apps)
+    assert all(r.seconds and r.hook_seconds and r.hook_seconds < r.seconds for r in res)
+    d = next((tmp_path / "runs/2026-W50").glob("0-*"))
+    st = json.loads((d / "status.json").read_text(encoding="utf-8"))
+    assert st["seconds"] == res[0].seconds and st["hook_seconds"] == res[0].hook_seconds
+    # rerun (all done) still shows the measured length from status.json
+    run(cfg, deps, apps)
+    assert f"| {res[0].seconds} | done" in (d.parent / "summary.md").read_text(encoding="utf-8")
+
+
+def test_summary_reason_sanitized(tmp_path):
+    from agent.produce import _clean_reason
+    out = _clean_reason("a|b\nc\n\n  d " + "x" * 400)
+    assert "\n" not in out and "  " not in out and "\\|" in out and len(out) <= 200
+
+
+def _main_env(monkeypatch, tmp_path, apps, results=None):
+    import agent.produce as P
+    cfg_f = tmp_path / "config.yaml"
+    cfg_f.write_text(f"runs_dir: {tmp_path / 'runs'}\nslots_per_week: 2\nskills_dir: {ROOT / '.claude/skills'}\n", encoding="utf-8")
+    monkeypatch.setattr(P, "load_apps", lambda d: apps)
+    monkeypatch.setattr(P, "default_deps", lambda c: None)
+    monkeypatch.chdir(tmp_path)
+    return P, cfg_f
+
+
+def test_main_unknown_only_exits_2(monkeypatch, tmp_path, apps, capsys):
+    P, cfg_f = _main_env(monkeypatch, tmp_path, apps)
+    assert P.main(["--week", "2026-W50", "--only", "pickit,nope", "--config", str(cfg_f)]) == 2
+    assert "nope" in capsys.readouterr().err
+    assert not (tmp_path / "runs/2026-W50/plan.json").exists()
+
+
+def test_main_no_results_exits_1_and_writes_no_plan(monkeypatch, tmp_path, apps):
+    apps = {"pickit": make_app("pickit")}
+    apps["pickit"].scenarios = []  # nothing plannable
+    P, cfg_f = _main_env(monkeypatch, tmp_path, apps)
+    assert P.main(["--week", "2026-W50", "--config", str(cfg_f)]) == 1
+    assert not (tmp_path / "runs/2026-W50/plan.json").exists()
+
+
+def test_only_absent_from_saved_plan_warns(cfg, deps, apps, tmp_path, capsys):
+    produce_week(cfg, "2026-W50", deps, ["pickit"], apps=apps)
+    capsys.readouterr()
+    produce_week(cfg, "2026-W50", deps, ["pickit", "drugalert"], apps=apps)
+    err = capsys.readouterr().err
+    assert "drugalert" in err and "plan.json" in err

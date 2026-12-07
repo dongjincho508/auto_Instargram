@@ -81,3 +81,5 @@ class SlotResult(BaseModel):
     status: Literal["done", "failed", "skipped"]
     reason: str = ""
     attempts: int = 0
+    seconds: float | None = None
+    hook_seconds: float | None = None
