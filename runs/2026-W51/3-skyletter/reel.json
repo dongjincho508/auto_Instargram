@@ -1,0 +1,77 @@
+{
+  "draft": {
+    "hooks": [
+      {
+        "formula": "#16 The Verbatim Question",
+        "spoken": "고맙단 말, 3년째 미루셨죠?",
+        "on_screen": "3년째 못 한 그 말"
+      },
+      {
+        "formula": "#20 Permission",
+        "spoken": "지금 말할 용기, 없어도 돼요",
+        "on_screen": "용기 없어도 돼요"
+      },
+      {
+        "formula": "#9 The Steal",
+        "spoken": "못 한 말, 이 한 줄로 시작해 보세요",
+        "on_screen": "이 한 줄만 가져가세요"
+      }
+    ],
+    "chosen": 0,
+    "beats": [
+      {
+        "spoken": "고맙단 말, 3년째 미루셨죠?",
+        "on_screen": "3년째 못 한 그 말",
+        "screen": null
+      },
+      {
+        "spoken": "얼굴 보면 쑥스러워서 자꾸 넘기게 돼요.",
+        "on_screen": "쑥스러워서 자꾸 넘기는 말",
+        "screen": null
+      },
+      {
+        "spoken": "그럴 땐 오늘 한 줄만 먼저 적어 두세요.",
+        "on_screen": "오늘 한 줄만 적어 두기",
+        "screen": null
+      },
+      {
+        "spoken": "편지는 정한 날 아침에 전해져요.",
+        "on_screen": "정한 날 아침에 도착",
+        "screen": null
+      },
+      {
+        "spoken": "날짜로 보낼지, 마음배달부에게 맡길지 골라요.",
+        "on_screen": "날짜로, 또는 마음배달부에게",
+        "screen": null
+      },
+      {
+        "spoken": "받을 사람도 한곳에 모아 둘 수 있어요.",
+        "on_screen": "받을 사람 한곳에",
+        "screen": null
+      },
+      {
+        "spoken": "받는 사람은 가입 없이 링크로 열어요.",
+        "on_screen": "가입 없이 링크로 열기",
+        "screen": null
+      },
+      {
+        "spoken": "3년 미룬 그 말, 프로필 링크에서 남겨요.",
+        "on_screen": "그 말, 프로필 링크에서",
+        "screen": null
+      }
+    ],
+    "caption": "미뤄 둔 그 말, 프로필 링크에서 오늘 한 줄 남겨 보세요.\n\n고맙다는 말, 미안하다는 말. 얼굴 보면 쑥스러워서 자꾸 다음으로 넘기게 되죠.\n\n하늘에 보내는 편지에서는 편지를 미리 써 두고, 정한 날 아침에 전할 수 있어요. 날짜를 정하기 어렵다면 믿는 사람에게 마음배달부를 맡겨도 돼요.\n\n받는 사람은 가입 없이 링크로 편지를 열어요.",
+    "hashtags": [
+      "#하늘에보내는편지",
+      "#마음전하기",
+      "#편지쓰기"
+    ]
+  },
+  "gate": {
+    "passed": true,
+    "hook_score": 80.0,
+    "total_seconds": 21.81818181818182,
+    "reasons": []
+  },
+  "attempts": 1
+}

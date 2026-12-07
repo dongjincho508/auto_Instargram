@@ -1,0 +1,47 @@
+[
+  {
+    "week": "2026-W51",
+    "index": 0,
+    "day": "mon",
+    "app_id": "dasion",
+    "problem": "일반 만남 앱에서 내 상황을 설명하는 것이 부담스러운 마음",
+    "scenario_id": "dasion-store-screens",
+    "hook_formula_hint": "6"
+  },
+  {
+    "week": "2026-W51",
+    "index": 1,
+    "day": "tue",
+    "app_id": "dresscode",
+    "problem": "아침에 기온만 보고 입었다가 낮에 덥거나 저녁에 추웠던 경험",
+    "scenario_id": "dresscode-store-screens",
+    "hook_formula_hint": "7"
+  },
+  {
+    "week": "2026-W51",
+    "index": 2,
+    "day": "wed",
+    "app_id": "malbut",
+    "problem": "작은 자판으로 글자를 치는 일이 어려워 메모를 포기하게 되는 일",
+    "scenario_id": "malbut-store-screens",
+    "hook_formula_hint": "8"
+  },
+  {
+    "week": "2026-W51",
+    "index": 3,
+    "day": "thu",
+    "app_id": "skyletter",
+    "problem": "쑥스러워서 지금은 못 하는 말을 계속 미루게 되는 마음",
+    "scenario_id": "skyletter-store-screens",
+    "hook_formula_hint": "9"
+  },
+  {
+    "week": "2026-W51",
+    "index": 4,
+    "day": "fri",
+    "app_id": "pointclock",
+    "problem": "시즌 상품을 너무 늦게 준비해서 클릭이 정점일 때 재고가 없던 경험",
+    "scenario_id": "pointclock-store-screens",
+    "hook_formula_hint": "10"
+  }
+]

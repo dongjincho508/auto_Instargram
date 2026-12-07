@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.98,Default,,0,0,0,,{\an5\pos(540,900)\fs112}3년째 못 한 그 말
+Dialogue: 0,0:00:02.98,0:00:06.40,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}쑥스러워서 자꾸 넘기는 말
+Dialogue: 0,0:00:06.40,0:00:09.67,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}오늘 한 줄만 적어 두기
+Dialogue: 0,0:00:09.67,0:00:12.49,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}정한 날 아침에 도착
+Dialogue: 0,0:00:12.49,0:00:16.76,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}날짜로, 또는 마음배달부에게
+Dialogue: 0,0:00:16.76,0:00:19.99,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}받을 사람 한곳에
+Dialogue: 0,0:00:19.99,0:00:23.22,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}가입 없이 링크로 열기
+Dialogue: 0,0:00:23.22,0:00:26.95,Default,,0,0,0,,{\an5\pos(540,1150)\fs86}그 말, 프로필 링크에서

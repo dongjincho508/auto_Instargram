@@ -1,0 +1,22 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.26,Default,,0,0,0,,{\an5\pos(540,900)\fs112}내 상황 설명, 망설여지죠?
+Dialogue: 0,0:00:03.26,0:00:06.29,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}서두르지 않아도 괜찮아요
+Dialogue: 0,0:00:06.29,0:00:09.64,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}처음 3일, 연락처는 가려져요
+Dialogue: 0,0:00:09.64,0:00:12.94,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}항목만 고르면 돼요
+Dialogue: 0,0:00:12.94,0:00:15.83,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}AI가 초안을 써 줘요
+Dialogue: 0,0:00:15.83,0:00:19.16,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}아는 사람과는 서로 안 보여요
+Dialogue: 0,0:00:19.16,0:00:22.23,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}모든 회원 본인인증
+Dialogue: 0,0:00:22.23,0:00:24.91,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}사진은 운영팀이 직접 확인
+Dialogue: 0,0:00:24.91,0:00:29.13,Default,,0,0,0,,{\an5\pos(540,1150)\fs86}내 상황 설명, 천천히

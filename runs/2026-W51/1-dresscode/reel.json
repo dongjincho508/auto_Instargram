@@ -1,0 +1,77 @@
+{
+  "draft": {
+    "hooks": [
+      {
+        "formula": "#7 Wrong Way, Right Way",
+        "spoken": "아침 8도 보고 입었다가 후회하셨죠?",
+        "on_screen": "아침 8도만 보고 입으셨죠?"
+      },
+      {
+        "formula": "#3 Nobody Tells You",
+        "spoken": "아무도 체감온도는 안 알려 주죠?",
+        "on_screen": "아무도 안 알려 주는 것"
+      },
+      {
+        "formula": "#10 If This, Then Watch",
+        "spoken": "혹시 낮엔 덥고 저녁엔 추우셨나요?",
+        "on_screen": "낮엔 덥고 저녁엔 추웠다면?"
+      }
+    ],
+    "chosen": 0,
+    "beats": [
+      {
+        "spoken": "아침 8도 보고 입었다가 후회하셨죠?",
+        "on_screen": "아침 8도만 보고 입으셨죠?",
+        "screen": null
+      },
+      {
+        "spoken": "잘못 입은 게 아니에요. 체감온도를 안 본 거예요.",
+        "on_screen": "체감온도를 안 본 거예요",
+        "screen": null
+      },
+      {
+        "spoken": "오늘 뭐 입지 위젯은 홈 화면에서 바로 알려 줘요.",
+        "on_screen": "홈 화면에서 바로 확인",
+        "screen": null
+      },
+      {
+        "spoken": "아우터, 상의, 하의, 신발까지 한 번에요.",
+        "on_screen": "아우터부터 신발까지 한 번에",
+        "screen": null
+      },
+      {
+        "spoken": "오늘은 트렌치코트에 니트, 슬랙스 이런 식이에요.",
+        "on_screen": "트렌치코트, 니트, 슬랙스",
+        "screen": null
+      },
+      {
+        "spoken": "같은 18도라도 남성, 여성 스타일 따라 달라요.",
+        "on_screen": "같은 18도, 다른 추천",
+        "screen": null
+      },
+      {
+        "spoken": "위젯은 네 가지 중에 골라 쓰면 돼요.",
+        "on_screen": "위젯 네 가지 중 선택",
+        "screen": null
+      },
+      {
+        "spoken": "아침 8도에 후회 말고, 프로필 링크로 오세요.",
+        "on_screen": "프로필 링크에서 받아 보세요",
+        "screen": null
+      }
+    ],
+    "caption": "아침 기온만 보고 입었다가 낮엔 덥고 저녁엔 추웠다면, 프로필 링크에서 '오늘 뭐 입지'를 받아 보세요.\n\n홈 화면 위젯이 체감온도 기준으로 아우터, 상의, 하의, 신발을 한 번에 추천해요.\n\n같은 18도라도 남성, 여성 스타일에 맞춰 다르게 알려 주고, 위젯은 클래식, 미니멀, 컴팩트, 스트립 네 가지 중에 고르면 돼요.",
+    "hashtags": [
+      "#오늘뭐입지",
+      "#출근룩",
+      "#날씨위젯"
+    ]
+  },
+  "gate": {
+    "passed": true,
+    "hook_score": 100.0,
+    "total_seconds": 25.272727272727273,
+    "reasons": []
+  },
+  "attempts": 1
+}

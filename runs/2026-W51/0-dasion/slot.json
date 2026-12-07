@@ -1,0 +1,9 @@
+{
+  "week": "2026-W51",
+  "index": 0,
+  "day": "mon",
+  "app_id": "dasion",
+  "problem": "일반 만남 앱에서 내 상황을 설명하는 것이 부담스러운 마음",
+  "scenario_id": "dasion-store-screens",
+  "hook_formula_hint": "6"
+}

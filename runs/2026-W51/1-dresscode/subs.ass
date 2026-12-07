@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.97,Default,,0,0,0,,{\an5\pos(540,900)\fs112}아침 8도만 보고 입으셨죠?
+Dialogue: 0,0:00:02.97,0:00:06.79,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}체감온도를 안 본 거예요
+Dialogue: 0,0:00:06.79,0:00:10.69,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}홈 화면에서 바로 확인
+Dialogue: 0,0:00:10.69,0:00:15.02,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}아우터부터 신발까지 한 번에
+Dialogue: 0,0:00:15.02,0:00:19.41,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}트렌치코트, 니트, 슬랙스
+Dialogue: 0,0:00:19.41,0:00:23.77,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}같은 18도, 다른 추천
+Dialogue: 0,0:00:23.77,0:00:26.78,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}위젯 네 가지 중 선택
+Dialogue: 0,0:00:26.78,0:00:30.48,Default,,0,0,0,,{\an5\pos(540,1150)\fs86}프로필 링크에서 받아 보세요

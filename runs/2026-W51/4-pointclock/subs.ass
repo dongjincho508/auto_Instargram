@@ -1,0 +1,22 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Pretendard,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,120,230,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.96,Default,,0,0,0,,{\an5\pos(540,900)\fs112}정점 때 재고 없었죠?
+Dialogue: 0,0:00:02.96,0:00:06.63,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}마감일부터 거꾸로 계산
+Dialogue: 0,0:00:06.63,0:00:11.78,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}소싱부터 광고까지 순서대로
+Dialogue: 0,0:00:11.78,0:00:14.77,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}마감 7일 전 알림
+Dialogue: 0,0:00:14.77,0:00:17.50,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}광고 3일 전 알림
+Dialogue: 0,0:00:17.50,0:00:21.00,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}내 검색어 급상승 알림
+Dialogue: 0,0:00:21.00,0:00:24.08,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}급상승, 쉬운 말로
+Dialogue: 0,0:00:24.08,0:00:27.05,Default,,0,0,0,,{\an2\pos(540,1440)\fs80}이번 주 할 일 목록
+Dialogue: 0,0:00:27.05,0:00:30.95,Default,,0,0,0,,{\an5\pos(540,1150)\fs86}프로필 링크에서 시작

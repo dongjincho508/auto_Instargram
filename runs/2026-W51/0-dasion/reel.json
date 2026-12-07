@@ -1,0 +1,82 @@
+{
+  "draft": {
+    "hooks": [
+      {
+        "formula": "#3 Nobody Tells You",
+        "spoken": "아무도 안 알려 줘요, 소개글이 제일 어렵다는 걸.",
+        "on_screen": "소개글이 제일 어려워요"
+      },
+      {
+        "formula": "#20 Permission",
+        "spoken": "내 사정, 처음부터 다 말 안 해도 돼요.",
+        "on_screen": "다 말 안 해도 돼요"
+      },
+      {
+        "formula": "#16 The Verbatim Question",
+        "spoken": "내 상황 설명, 매번 망설여지셨죠?",
+        "on_screen": "내 상황 설명, 망설여지죠?"
+      }
+    ],
+    "chosen": 2,
+    "beats": [
+      {
+        "spoken": "내 상황 설명, 매번 망설여지셨죠?",
+        "on_screen": "내 상황 설명, 망설여지죠?",
+        "screen": null
+      },
+      {
+        "spoken": "처음부터 다 말하지 않아도 괜찮아요.",
+        "on_screen": "서두르지 않아도 괜찮아요",
+        "screen": null
+      },
+      {
+        "spoken": "처음 3일은 대화 속 연락처가 가려져요.",
+        "on_screen": "처음 3일, 연락처는 가려져요",
+        "screen": null
+      },
+      {
+        "spoken": "소개글이 막막하면 항목만 골라 보세요.",
+        "on_screen": "항목만 고르면 돼요",
+        "screen": null
+      },
+      {
+        "spoken": "AI가 소개글 초안을 써 줘요.",
+        "on_screen": "AI가 초안을 써 줘요",
+        "screen": null
+      },
+      {
+        "spoken": "아는 사람과는 서로 안 보이게 할 수 있어요.",
+        "on_screen": "아는 사람과는 서로 안 보여요",
+        "screen": null
+      },
+      {
+        "spoken": "모든 회원이 휴대폰 본인인증을 해요.",
+        "on_screen": "모든 회원 본인인증",
+        "screen": null
+      },
+      {
+        "spoken": "사진은 운영팀이 직접 확인해요.",
+        "on_screen": "사진은 운영팀이 직접 확인",
+        "screen": null
+      },
+      {
+        "spoken": "내 상황 설명, 프로필 링크의 다시온에서 천천히요.",
+        "on_screen": "내 상황 설명, 천천히",
+        "screen": null
+      }
+    ],
+    "caption": "내 상황을 처음부터 다 설명하지 않아도 괜찮아요. 궁금하면 프로필 링크에서 다시온을 살펴보세요.\n\n돌싱, 재혼, 사별, 싱글맘, 싱글대디로 새로운 만남을 조심스럽게 찾는 분들을 위한 앱이에요.\n\n소개글이 막막하면 항목만 고르세요. AI가 자기소개 초안을 써 줘요.\n\n매칭 후 처음 3일은 대화 속 연락처가 자동으로 가려지고, 아는 사람과는 서로 보이지 않게 할 수 있어요.\n\n모든 회원은 휴대폰 본인인증을 하고, 사진은 운영팀이 직접 확인해요.",
+    "hashtags": [
+      "#돌싱만남",
+      "#재혼",
+      "#다시온"
+    ]
+  },
+  "gate": {
+    "passed": true,
+    "hook_score": 80.0,
+    "total_seconds": 24.90909090909091,
+    "reasons": []
+  },
+  "attempts": 2
+}

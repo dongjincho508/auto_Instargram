@@ -1,0 +1,16 @@
+{
+  "slot": {
+    "week": "2026-W51",
+    "index": 2,
+    "day": "wed",
+    "app_id": "malbut",
+    "problem": "작은 자판으로 글자를 치는 일이 어려워 메모를 포기하게 되는 일",
+    "scenario_id": "malbut-store-screens",
+    "hook_formula_hint": "8"
+  },
+  "status": "done",
+  "reason": "",
+  "attempts": 1,
+  "seconds": 29.0,
+  "hook_seconds": 3.3
+}

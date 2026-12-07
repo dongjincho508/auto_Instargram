@@ -1,0 +1,82 @@
+{
+  "draft": {
+    "hooks": [
+      {
+        "formula": "#10 If This, Then Watch",
+        "spoken": "준비 늦어 정점 때 재고 없으셨죠?",
+        "on_screen": "정점 때 재고 없었죠?"
+      },
+      {
+        "formula": "#3 Nobody Tells You",
+        "spoken": "준비 마감일, 아무도 안 알려 주죠?",
+        "on_screen": "준비 마감일, 아무도 몰라요"
+      },
+      {
+        "formula": "#2 Negative Command",
+        "spoken": "정점 보고 준비하면 늦어요.",
+        "on_screen": "정점 보고 준비하면 늦어요"
+      }
+    ],
+    "chosen": 0,
+    "beats": [
+      {
+        "spoken": "준비 늦어 정점 때 재고 없으셨죠?",
+        "on_screen": "정점 때 재고 없었죠?",
+        "screen": null
+      },
+      {
+        "spoken": "포인트클락은 마감일부터 거꾸로 세 줘요.",
+        "on_screen": "마감일부터 거꾸로 계산",
+        "screen": null
+      },
+      {
+        "spoken": "소싱, 촬영, 상세페이지, 등록, 광고 순서로요.",
+        "on_screen": "소싱부터 광고까지 순서대로",
+        "screen": null
+      },
+      {
+        "spoken": "준비 마감 7일 전엔 알림이 와요.",
+        "on_screen": "마감 7일 전 알림",
+        "screen": null
+      },
+      {
+        "spoken": "광고 시작 3일 전에도 알려 줘요.",
+        "on_screen": "광고 3일 전 알림",
+        "screen": null
+      },
+      {
+        "spoken": "검색어가 갑자기 뜨면 그것도 알려 주고요.",
+        "on_screen": "내 검색어 급상승 알림",
+        "screen": null
+      },
+      {
+        "spoken": "급상승이 뭔지 쉬운 말로 풀어 줘요.",
+        "on_screen": "급상승, 쉬운 말로",
+        "screen": null
+      },
+      {
+        "spoken": "할 일은 이번 주 실행 목록에 넣어요.",
+        "on_screen": "이번 주 할 일 목록",
+        "screen": null
+      },
+      {
+        "spoken": "이번엔 정점 때 재고 있게, 프로필 링크에서요.",
+        "on_screen": "프로필 링크에서 시작",
+        "screen": null
+      }
+    ],
+    "caption": "시즌 상품 준비 일정, 프로필 링크에서 Point-Clock으로 잡아 보세요.\n\n클릭이 정점일 때 재고가 없으면 그 시즌은 다시 오지 않아요. 준비는 정점이 아니라 마감일부터 거꾸로 세야 해요.\n\nPoint-Clock은 소싱, 촬영, 상세페이지, 등록, 광고 순서로 날짜를 역산해 줘요. 준비 마감 7일 전, 광고 시작 3일 전에 알림도 보내 줘요.\n\n이번 주에 할 일은 실행 목록에 넣고 예정, 진행, 완료로 관리하면 돼요.\n\n#스마트스토어 #시즌상품 #셀러",
+    "hashtags": [
+      "#스마트스토어",
+      "#시즌상품",
+      "#셀러"
+    ]
+  },
+  "gate": {
+    "passed": true,
+    "hook_score": 80.0,
+    "total_seconds": 24.727272727272727,
+    "reasons": []
+  },
+  "attempts": 1
+}

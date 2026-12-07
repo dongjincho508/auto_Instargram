@@ -1,0 +1,82 @@
+{
+  "draft": {
+    "hooks": [
+      {
+        "formula": "#10 If This, Then Watch (시청자 상황 질문형)",
+        "spoken": "작은 자판, 매번 메모 포기하셨죠?",
+        "on_screen": "작은 자판, 메모 포기하셨죠?"
+      },
+      {
+        "formula": "#20 Permission",
+        "spoken": "메모하는 데 자판 안 쳐도 돼요.",
+        "on_screen": "자판 없이 메모해요"
+      },
+      {
+        "formula": "#3 Nobody Tells You",
+        "spoken": "메모는 손 말고 말로 해도 돼요.",
+        "on_screen": "메모, 말로 하세요"
+      }
+    ],
+    "chosen": 0,
+    "beats": [
+      {
+        "spoken": "작은 자판, 매번 메모 포기하셨죠?",
+        "on_screen": "작은 자판, 메모 포기하셨죠?",
+        "screen": null
+      },
+      {
+        "spoken": "적어 두지 못하면 금방 잊어버리잖아요.",
+        "on_screen": "못 적으면 금방 잊어요",
+        "screen": null
+      },
+      {
+        "spoken": "말벗은 큰 버튼 하나만 누르면 돼요.",
+        "on_screen": "큰 버튼 하나만 누르세요",
+        "screen": null
+      },
+      {
+        "spoken": "평소처럼 말하고, 멈추면 녹음이 끝나요.",
+        "on_screen": "말하고 멈추면 끝",
+        "screen": null
+      },
+      {
+        "spoken": "말한 내용은 메모로 남아요.",
+        "on_screen": "말한 내용이 메모로",
+        "screen": null
+      },
+      {
+        "spoken": "다시 듣고, 고치고, 지울 수도 있어요.",
+        "on_screen": "다시 듣기·고치기·지우기",
+        "screen": null
+      },
+      {
+        "spoken": "날짜를 말하면 일정으로 저장되고요.",
+        "on_screen": "날짜 말하면 일정 저장",
+        "screen": null
+      },
+      {
+        "spoken": "30분 전과 정각에 알려 줘요.",
+        "on_screen": "30분 전, 정각 알림",
+        "screen": null
+      },
+      {
+        "spoken": "메모 포기 말고, 프로필 링크에서 받아 보세요.",
+        "on_screen": "메모 포기 말고, 프로필 링크",
+        "screen": null
+      }
+    ],
+    "caption": "자판 대신 말로 메모하고 싶다면 프로필 링크에서 말벗을 받아 보세요.\n\n작은 자판으로 한 글자씩 치다 보면 메모를 그냥 포기하게 되죠. 말벗은 큰 버튼 하나를 누르고 평소처럼 말하면 음성 메모로 남겨 줘요.\n\n남긴 메모는 다시 듣고, 고치고, 지울 수 있어요. 날짜와 시간을 말하면 일정으로 저장되고, 30분 전과 정각에 알려 줘요.\n\n글자 입력이 어려운 부모님 스마트폰에 하나 넣어 드려도 좋아요.",
+    "hashtags": [
+      "#음성메모",
+      "#어르신스마트폰",
+      "#일정알림"
+    ]
+  },
+  "gate": {
+    "passed": true,
+    "hook_score": 80.0,
+    "total_seconds": 23.454545454545453,
+    "reasons": []
+  },
+  "attempts": 1
+}
