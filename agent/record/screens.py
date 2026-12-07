@@ -18,13 +18,13 @@ from agent.record.mockup import slideshow
 W, H = 1080, 1920
 FONT = Path("assets/fonts/Pretendard-Bold.otf")
 
-CARD_TOP, CARD_BOTTOM, CARD_MAX_W = 140, 1300, 760
+CARD_TOP, CARD_BOTTOM, CARD_MAX_W = 140, 1400, 800
 CARD_RADIUS = 44
 ICON_SIZE, ICON_CY = 300, 640
 
 # Caption placement for build_ass: (alignment, x, y, font size)
 HOOK_CAPTION = (5, 540, 900, 112)
-FEATURE_CAPTION = (2, 540, 1440, 80)
+FEATURE_CAPTION = (2, 540, 1580, 80)  # bottom edge just above the Instagram caption area
 CTA_CAPTION = (5, 540, 1150, 86)
 
 
