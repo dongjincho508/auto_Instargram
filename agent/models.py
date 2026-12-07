@@ -1,0 +1,85 @@
+from typing import Literal
+
+from pydantic import BaseModel, model_validator
+
+
+class ApkSource(BaseModel):
+    repo: str
+    tag: str
+    asset: str
+
+
+class Scenario(BaseModel):
+    id: str
+    kind: Literal["web", "android", "mockup"]
+    file: str
+    shows: str
+    apk: ApkSource | None = None
+    fixtures: list[str] = []
+
+    @model_validator(mode="after")
+    def _android_needs_apk(self):
+        if self.kind == "android" and self.apk is None:
+            raise ValueError("kind 'android' requires apk")
+        return self
+
+
+class AppProfile(BaseModel):
+    id: str
+    name: str
+    package: str
+    audience: str
+    problems: list[str]
+    features: list[str]
+    banned_phrases: list[str]
+    tone: str
+    music_mood: Literal["calm", "bright", "warm"]
+    link: str
+    weight: float = 1.0
+    max_per_two_weeks: int | None = None
+    scenarios: list[Scenario]
+
+
+class PlanSlot(BaseModel):
+    week: str
+    index: int
+    day: str
+    app_id: str
+    problem: str
+    scenario_id: str
+    hook_formula_hint: str
+
+
+class Hook(BaseModel):
+    formula: str
+    spoken: str
+    on_screen: str
+
+
+class Beat(BaseModel):
+    spoken: str
+    on_screen: str
+
+
+class ReelDraft(BaseModel):
+    hooks: list[Hook]
+    chosen: int
+    beats: list[Beat]
+    caption: str
+    hashtags: list[str]
+
+
+class GateResult(BaseModel):
+    passed: bool
+    hook_score: float
+    total_seconds: float
+    reasons: list[str]
+
+
+class SlotResult(BaseModel):
+    slot: PlanSlot
+    status: Literal["done", "failed", "skipped"]
+    reason: str = ""
+    attempts: int = 0
+    seconds: float | None = None
+    hook_seconds: float | None = None

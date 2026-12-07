@@ -1,0 +1,15 @@
+id: sample
+name: 샘플앱
+package: com.example.sample
+audience: 30대 직장인
+problems: [매일 기록하기 귀찮다]
+features: [원탭 기록]
+banned_phrases: ["치료"]
+tone: 친근한 반말
+music_mood: calm
+link: https://example.com
+scenarios:
+  - id: s1
+    kind: web
+    file: scenarios/s1.py
+    shows: 원탭으로 기록하는 화면

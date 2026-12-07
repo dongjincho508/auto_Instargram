@@ -1,0 +1,44 @@
+id: drugalert
+name: 약알림
+package: com.drugalert.app
+audience: 매일 약을 챙겨 먹어야 하는 사람과 부모님 약을 챙기는 가족
+problems:
+  - 처방받은 약을 하루 세 번 먹어야 하는데 자꾸 잊어버리는 일
+  - 처방전에 적힌 복용법을 일일이 옮겨 적고 알람을 맞추는 번거로움
+  - 약을 먹었는지 안 먹었는지 헷갈리는 순간
+  - 멀리 계신 부모님이 약을 드셨는지 확인하기 어려운 불안
+  - 약이 언제 떨어지는지 모르고 지내다 병원 가는 날을 놓친 경험
+features:
+  - 처방전, 약봉투 사진을 찍으면 약 이름과 복용법을 기기 안에서 자동 인식(OCR)
+  - 내 아침, 점심, 저녁, 취침 시간에 맞춰 알람 시각 계산(예 아침 8:00 + 식후 30분 = 8:30)
+  - 알림이나 잠금화면에서 먹었어요 또는 안 먹었어요 선택
+  - 응답하지 않으면 15분, 30분, 1시간 뒤 재알림
+  - 약을 안 먹었을 때 보호자에게 보낼 문자를 바로 준비해 줌(보내기는 직접 누름)
+  - 가족이 직접 녹음한 목소리로 알람
+  - 남은 약 수량 계산과 부족 알림, 병원 진료일 알림
+  - 큰 글씨와 간단 모드, 음성 안내
+  - 최근 7일, 30일 복용 기록
+banned_phrases:
+  - 치료
+  - 효과 보장
+  - 완치
+  - 병이 낫는
+  - 진단
+  - 처방해 드립니다
+  - 의사 대신
+tone: 담백하고 안심시키는 말투. 의학적 효능은 말하지 않고 챙기는 습관과 알림 기능만 말한다
+music_mood: calm
+link: https://drugalert.insumore.co.kr
+weight: 1.0
+max_per_two_weeks: null
+scenarios:
+  - id: drugalert-scan-prescription
+    kind: android
+    file: scenarios/android/drugalert/scan_prescription.yaml
+    shows: 처방전 사진을 고르면 약이 인식되고 알람이 등록되는 과정
+    apk:
+      repo: dongjincho508/DrugAlert
+      tag: latest
+      asset: DrugAlert.apk
+    fixtures:
+      - assets/fixtures/prescription.png

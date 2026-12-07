@@ -1,0 +1,38 @@
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel
+
+from agent.models import AppProfile
+
+
+class Config(BaseModel):
+    slots_per_week: int = 5
+    days: list[str] = ["mon", "tue", "wed", "thu", "fri"]
+    syllables_per_minute: int = 330
+    target_seconds: int = 30
+    min_seconds: int = 15
+    max_seconds: int = 45
+    hook_pass: int = 50
+    max_attempts: int = 3
+    tts_voice: str = "ko-KR-Neural2-A"
+    tts_speaking_rate: float = 0.95
+    model: str = "claude-opus-5-5"
+    skills_dir: str = ".claude/skills"
+    runs_dir: str = "runs"
+
+
+def load_config(path: Path) -> Config:
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    return Config(**data)
+
+
+def load_apps(dir: Path) -> dict[str, AppProfile]:
+    apps: dict[str, AppProfile] = {}
+    for f in sorted(Path(dir).glob("*.yaml")):
+        data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+        app = AppProfile(**data)
+        if app.id != f.stem:
+            raise ValueError(f"app id '{app.id}' does not match file name '{f.name}'")
+        apps[app.id] = app
+    return apps
