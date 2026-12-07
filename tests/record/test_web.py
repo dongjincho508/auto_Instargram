@@ -3,7 +3,7 @@ from pathlib import Path
 import yaml
 
 from agent.record.web import record_web
-from tests.conftest import probe
+from agent.compose import probe
 
 SITE = Path(__file__).parent.parent / "fixtures" / "site" / "index.html"
 
@@ -18,4 +18,4 @@ def test_record_web_local_fixture(tmp_path):
     info = probe(out)
     assert info["width"] == 1080 and info["height"] == 1920
     assert info["duration"] > 1
-    assert info["codec"] == "h264" and round(info["fps"]) == 30
+    assert info["vcodec"] == "h264" and round(info["fps"]) == 30

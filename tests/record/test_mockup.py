@@ -1,7 +1,7 @@
 from PIL import Image
 
 from agent.record.mockup import mockup_video
-from tests.conftest import probe
+from agent.compose import probe
 
 
 def make_pngs(d, n):
