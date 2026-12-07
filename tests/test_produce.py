@@ -274,3 +274,19 @@ def test_slideshow_recorder_gets_voice_length(cfg, deps, apps):
     res = run(cfg, deps, apps)
     assert all(r.status == "done" for r in res)
     assert seen and all(abs(s - r.seconds) < 0.05 for s, r in zip(seen, res))
+
+
+def test_screens_scenario_needs_no_recorder(cfg, deps, apps, tmp_path):
+    from PIL import Image
+    folder = tmp_path / "shots"
+    folder.mkdir()
+    for i, c in enumerate(["red", "blue"]):
+        Image.new("RGB", (1080, 1920), c).save(folder / f"{i}.png")
+    for a in apps.values():
+        a.scenarios = [Scenario(id=f"{a.id}-s", kind="screens", file=str(folder), shows="s",
+                                screens=[{"file": "0.png", "shows": "a"}, {"file": "1.png", "shows": "b"}])]
+    deps.recorders = {}
+    res = run(cfg, deps, apps)
+    assert all(r.status == "done" for r in res), [r.reason for r in res]
+    slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
+    assert "\\an5\\pos(540,900)" in (slot_dir / "subs.ass").read_text(encoding="utf-8")

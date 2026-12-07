@@ -9,18 +9,27 @@ class ApkSource(BaseModel):
     asset: str
 
 
+class Screen(BaseModel):
+    """One store screenshot (file name inside the scenario folder) and what it shows."""
+    file: str
+    shows: str
+
+
 class Scenario(BaseModel):
     id: str
-    kind: Literal["web", "android", "mockup"]
+    kind: Literal["web", "android", "mockup", "screens"]
     file: str
     shows: str
     apk: ApkSource | None = None
     fixtures: list[str] = []
+    screens: list[Screen] = []
 
     @model_validator(mode="after")
-    def _android_needs_apk(self):
+    def _check_kind(self):
         if self.kind == "android" and self.apk is None:
             raise ValueError("kind 'android' requires apk")
+        if self.kind == "screens" and not self.screens:
+            raise ValueError("kind 'screens' requires screens")
         return self
 
 
@@ -59,6 +68,8 @@ class Hook(BaseModel):
 class Beat(BaseModel):
     spoken: str
     on_screen: str
+    # Index into the scenario's screens shown under this beat (screens scenarios only).
+    screen: int | None = None
 
 
 class ReelDraft(BaseModel):

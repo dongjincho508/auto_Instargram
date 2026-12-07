@@ -26,4 +26,21 @@ music_mood: warm
 link: https://malbut.insumore.co.kr
 weight: 1.0
 max_per_two_weeks: null
-scenarios: []
+scenarios:
+- id: malbut-store-screens
+  kind: screens
+  file: assets/screens/malbut
+  shows: '앱 스토어 스크린샷: 큰 버튼 녹음, 말로 일정 저장, 오전·오후 다시 묻기, 일정 알림, 메모'
+  screens:
+  - file: 01-main.png
+    shows: 첫 화면. 큰 마이크 버튼 하나를 누르고 말씀만 하면 된다. 아래에 내 메모·내 일정·알림·설정 큰 버튼
+  - file: 02-recording.png
+    shows: 녹음 중 화면. 평소처럼 말하면 되고, 말을 멈추면 알아서 녹음이 끝난다
+  - file: 03-saved.png
+    shows: '날짜와 시간을 말하면 일정으로 저장된다. 예: ''내일 오전 10시 병원 예약''을 30분 전과 정각에 알려 준다'
+  - file: 04-ask-am-pm.png
+    shows: 헷갈리면 다시 묻는다. '모레 3시에 약국 가야 해'라고 하면 오전 3시인지 오후 3시인지 큰 버튼으로 확인한다
+  - file: 05-schedules.png
+    shows: 내 일정 목록. 필요한 날 전날·30분 전·정각에 알려 준다
+  - file: 06-memos.png
+    shows: 말한 내용은 메모로 남는다. 다시 듣기·고치기·지우기 버튼

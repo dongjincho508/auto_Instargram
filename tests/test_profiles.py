@@ -14,8 +14,13 @@ def test_all_seven_apps_load():
     assert set(apps()) == IDS
 
 
-def test_dasion_only_mockups():
-    assert all(s.kind == "mockup" for s in apps()["dasion"].scenarios)
+def test_dasion_uses_only_screens_without_faces():
+    allowed = {"03-chat.png", "05-ai-intro.png", "06-contacts.png", "07-welcome.png"}
+    for s in apps()["dasion"].scenarios:
+        assert s.kind in ("mockup", "screens")
+        assert {x.file for x in s.screens} <= allowed
+    on_disk = {p.name for p in (ROOT / "assets/screens/dasion").glob("*.png")} - {"icon.png"}
+    assert on_disk <= allowed
 
 
 def test_pointclock_capped():
@@ -39,9 +44,13 @@ def test_profiles_are_filled():
         assert a.features and a.audience and a.tone and a.link.startswith("https://"), a.id
 
 
-def test_mockup_dir_has_images():
-    for s in apps()["dasion"].scenarios:
-        assert list((ROOT / s.file).glob("*.png")), s.file
+def test_every_screen_file_and_icon_exists():
+    for a in apps().values():
+        for s in a.scenarios:
+            for screen in s.screens:
+                assert (ROOT / s.file / screen.file).exists(), (a.id, screen.file)
+            if s.kind == "screens":
+                assert (ROOT / s.file / "icon.png").exists(), a.id
 
 
 def test_brand_voice_banned_section():

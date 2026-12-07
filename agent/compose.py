@@ -43,7 +43,9 @@ def _esc(text: str) -> str:
     return text.replace("\r", "").replace("\n", "\\N")
 
 
-def build_ass(beats: list[Beat], starts: list[float], total: float, font: str = "Pretendard") -> str:
+def build_ass(beats: list[Beat], starts: list[float], total: float, font: str = "Pretendard",
+              layout: list[tuple[int, int, int, int]] | None = None) -> str:
+    """`layout` optionally gives (alignment, x, y, font size) per beat; default is one centered spot."""
     margin_l, margin_r, y = 120, 230, 1150
     cx = margin_l + (W - margin_l - margin_r) // 2  # 485
     head = (
@@ -60,8 +62,10 @@ def build_ass(beats: list[Beat], starts: list[float], total: float, font: str = 
     lines = []
     for i, beat in enumerate(beats):
         end = starts[i + 1] if i + 1 < len(beats) else total
+        an, x, yy, size = layout[i] if layout else (5, cx, y, 0)
+        tags = f"\\an{an}\\pos({x},{yy})" + (f"\\fs{size}" if size else "")
         lines.append(f"Dialogue: 0,{_ts(starts[i])},{_ts(end)},Default,,0,0,0,,"
-                     f"{{\\an5\\pos({cx},{y})}}{_esc(beat.on_screen)}")
+                     f"{{{tags}}}{_esc(beat.on_screen)}")
     return head + "\n".join(lines) + "\n"
 
 
