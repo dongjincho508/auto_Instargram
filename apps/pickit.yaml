@@ -24,4 +24,8 @@ music_mood: bright
 link: https://pickit.insumore.co.kr
 weight: 1.0
 max_per_two_weeks: null
-scenarios: []
+scenarios:
+  - id: pickit-menu-yes-no
+    kind: web
+    file: scenarios/web/pickit/menu_yes_no.yaml
+    shows: 짧은 선택 4단계로 오늘의 메뉴 추천이 나오는 과정

@@ -1,0 +1,32 @@
+# UNVERIFIED: written from DrugAlert sources (ScanScreen.kt, HomeScreen.kt, OnboardingScreen.kt);
+# no emulator/Maestro in the authoring sandbox. Verified in the Task 11 workflow run.
+appId: com.drugalert.app
+---
+- clearState
+- launchApp
+- runFlow:
+    when:
+      visible: "시작하기"
+    commands:
+      - tapOn: "시작하기"
+- runFlow:
+    when:
+      visible: "허용"
+    commands:
+      - tapOn: "허용"
+- assertVisible: "약 등록하기"
+- tapOn: "약 등록하기"
+- assertVisible: "처방전을 사진으로 찍어주세요."
+- tapOn: "앨범에서 선택하기"
+# system photo picker: first image is prescription.png (the only pushed fixture)
+- tapOn:
+    point: "20%,25%"
+- extendedWaitUntil:
+    visible: "약 .*개를 찾았어요.*"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "약 .*개 등록하고 알람 설정"
+- tapOn: "약 .*개 등록하고 알람 설정"
+- assertVisible: "오늘의 복용.*"
+- tapOn: "약 관리"
+- assertVisible: "내 약 관리"

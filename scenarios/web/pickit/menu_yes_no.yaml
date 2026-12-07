@@ -1,0 +1,13 @@
+# UNVERIFIED against the live site (blocked in the authoring sandbox); selectors come from
+# the pickit source (src/app/play/page.tsx). Verified in the Task 11 workflow run.
+# Location button is deliberately never clicked.
+url: https://pickit.insumore.co.kr/play
+steps:
+  - wait: 1.0
+  - click: '.option:has-text("점심")'
+  - click: '.option:has-text("상관없어요")'
+  - click: '.option:has-text("YES · 매콤하게")'
+  - click: '.option:has-text("보통")'
+  - wait: 2.5
+  - scroll: 400
+  - wait: 1.5

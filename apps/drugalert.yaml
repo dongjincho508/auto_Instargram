@@ -31,4 +31,14 @@ music_mood: calm
 link: https://drugalert.insumore.co.kr
 weight: 1.0
 max_per_two_weeks: null
-scenarios: []
+scenarios:
+  - id: drugalert-scan-prescription
+    kind: android
+    file: scenarios/android/drugalert/scan_prescription.yaml
+    shows: 처방전 사진을 고르면 약이 인식되고 알람이 등록되는 과정
+    apk:
+      repo: dongjincho508/DrugAlert
+      tag: latest
+      asset: DrugAlert.apk
+    fixtures:
+      - assets/fixtures/prescription.png
