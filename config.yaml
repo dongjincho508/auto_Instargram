@@ -11,3 +11,7 @@ tts_speaking_rate: 0.95
 model: claude-opus-5-5
 skills_dir: .claude/skills
 runs_dir: runs
+formats: [demo, scene, compare, checklist, quiz]
+image_model: imagen-4.0-fast-generate-001
+image_location: us-central1
+max_scene_images: 3

@@ -286,7 +286,53 @@ def test_screens_scenario_needs_no_recorder(cfg, deps, apps, tmp_path):
         a.scenarios = [Scenario(id=f"{a.id}-s", kind="screens", file=str(folder), shows="s",
                                 screens=[{"file": "0.png", "shows": "a"}, {"file": "1.png", "shows": "b"}])]
     deps.recorders = {}
+    cfg.formats = ["demo"]
     res = run(cfg, deps, apps)
     assert all(r.status == "done" for r in res), [r.reason for r in res]
     slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
     assert "\\an5\\pos(540,900)" in (slot_dir / "subs.ass").read_text(encoding="utf-8")
+
+
+def _screens_apps(apps, tmp_path):
+    from PIL import Image
+    folder = tmp_path / "shots"
+    folder.mkdir(exist_ok=True)
+    for i, c in enumerate(["red", "blue"]):
+        Image.new("RGB", (1080, 1920), c).save(folder / f"{i}.png")
+    for a in apps.values():
+        a.scenarios = [Scenario(id=f"{a.id}-s", kind="screens", file=str(folder), shows="s",
+                                screens=[{"file": "0.png", "shows": "a"}, {"file": "1.png", "shows": "b"}])]
+
+
+def _scene_draft():
+    d = json.loads(GOOD)
+    d["beats"][1]["scene"] = "hands holding a weekly pill organizer on a kitchen table"
+    return ReelDraft(**d)
+
+
+def test_scene_format_generates_photos(cfg, deps, apps, tmp_path):
+    from agent.images import FakeImageGen
+    _screens_apps(apps, tmp_path)
+    cfg.formats = ["scene"]
+    deps.images = FakeImageGen()
+    deps.client.beta.messages.parse = lambda **kw: SimpleNamespace(
+        stop_reason="end_turn", stop_details=None, parsed_output=_scene_draft())
+    res = run(cfg, deps, apps)
+    assert all(r.status == "done" for r in res), [r.reason for r in res]
+    assert len(deps.images.prompts) == len(res)
+    slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
+    assert (slot_dir / "scenes" / "01.png").exists()
+    assert (slot_dir / "raw" / "frames" / "01-scene.png").exists()
+    summary = (tmp_path / "runs" / "2026-W50" / "summary.md").read_text(encoding="utf-8")
+    assert "| scene |" in summary
+
+
+def test_scene_without_image_api_falls_back_with_note(cfg, deps, apps, tmp_path):
+    _screens_apps(apps, tmp_path)
+    cfg.formats = ["scene"]
+    deps.images = None
+    deps.client.beta.messages.parse = lambda **kw: SimpleNamespace(
+        stop_reason="end_turn", stop_details=None, parsed_output=_scene_draft())
+    res = run(cfg, deps, apps)
+    assert all(r.status == "done" for r in res)
+    assert all("스크린샷으로 대신했습니다" in r.reason for r in res)

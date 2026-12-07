@@ -49,6 +49,9 @@ class AppProfile(BaseModel):
     scenarios: list[Scenario]
 
 
+FORMATS = ("demo", "scene", "compare", "checklist", "quiz")
+
+
 class PlanSlot(BaseModel):
     week: str
     index: int
@@ -57,6 +60,8 @@ class PlanSlot(BaseModel):
     problem: str
     scenario_id: str
     hook_formula_hint: str
+    # Reel format, rotated by the planner: demo / scene / compare / checklist / quiz
+    format: str = "demo"
 
 
 class Hook(BaseModel):
@@ -65,11 +70,25 @@ class Hook(BaseModel):
     on_screen: str
 
 
+class Card(BaseModel):
+    """A designed text card drawn in the app's brand color.
+
+    statement: title only. list: title + up to 4 items. compare: title + [before, after].
+    quiz: title (the question) + [option A, option B].
+    """
+    style: Literal["statement", "list", "compare", "quiz"]
+    title: str
+    items: list[str] = []
+
+
 class Beat(BaseModel):
     spoken: str
     on_screen: str
-    # Index into the scenario's screens shown under this beat (screens scenarios only).
+    # What is shown under this beat (screens scenarios only); first match wins: scene, card, screen.
     screen: int | None = None
+    card: Card | None = None
+    # English prompt for an AI-generated situation photo (no text, no visible faces).
+    scene: str | None = None
 
 
 class ReelDraft(BaseModel):

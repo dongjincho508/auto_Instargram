@@ -6,6 +6,8 @@ Layout per beat (cut exactly on each beat start):
   - feature beats: the screenshot the script chose, as a rounded card with a shadow over a
     blurred copy of itself; the caption sits under the card.
   - last beat (CTA): app icon and name over the blurred background; the caption below.
+  - a feature beat may instead show an AI situation photo (scene) or a designed card
+    (agent/record/cards.py); a hook with a scene photo uses it as its background.
 Every frame zooms in slowly so the still images never look frozen.
 """
 from pathlib import Path
@@ -13,6 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from agent.models import Beat, Scenario
+from agent.record.cards import brand_color, card_frame, scene_frame
 from agent.record.mockup import slideshow
 
 W, H = 1080, 1920
@@ -124,29 +127,46 @@ def cta_frame(shot: Image.Image, icon: Image.Image | None, name: str) -> Image.I
     return canvas.convert("RGB")
 
 
-def render_frames(scenario: Scenario, app_name: str, beats: list[Beat], out_dir: Path) -> list[Path]:
+def render_frames(scenario: Scenario, app_name: str, beats: list[Beat], out_dir: Path,
+                  scenes: dict[int, Path] | None = None) -> list[Path]:
+    """One frame per beat. `scenes` maps beat index -> generated photo for that beat's scene.
+
+    Feature beats show, in order of preference: their scene photo, their card, their screenshot.
+    A hook with a scene photo uses it as the background instead of a blurred screenshot.
+    """
+    scenes = scenes or {}
     folder = Path(scenario.file)
     shots = [Image.open(folder / s.file).convert("RGB") for s in scenario.screens]
     icon_path = folder / "icon.png"
     icon = Image.open(icon_path) if icon_path.exists() else None
+    brand = brand_color(icon)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     frames = []
-    for i, (role, pick) in enumerate(zip(roles(beats), assign_screens(beats, len(shots)))):
+    for i, (beat, role, pick) in enumerate(zip(beats, roles(beats), assign_screens(beats, len(shots)))):
         shot = shots[pick]
-        img = {"hook": lambda: hook_frame(shot),
-               "feature": lambda: feature_frame(shot),
-               "cta": lambda: cta_frame(shot, icon, app_name)}[role]()
-        path = out_dir / f"{i:02d}-{role}.png"
+        photo = Image.open(scenes[i]) if i in scenes else None
+        if role == "hook":
+            img = scene_frame(photo, darken=0.45) if photo else hook_frame(shot)
+            kind = "hook"
+        elif role == "cta":
+            img, kind = cta_frame(shot, icon, app_name), "cta"
+        elif photo is not None:
+            img, kind = scene_frame(photo), "scene"
+        elif beat.card is not None:
+            img, kind = card_frame(beat.card, brand), "card"
+        else:
+            img, kind = feature_frame(shot), "feature"
+        path = out_dir / f"{i:02d}-{kind}.png"
         img.save(path)
         frames.append(path)
     return frames
 
 
 def screens_video(scenario: Scenario, app_name: str, beats: list[Beat], starts: list[float],
-                  total: float, out: Path) -> Path:
+                  total: float, out: Path, scenes: dict[int, Path] | None = None) -> Path:
     """Cut on every beat start; the last frame runs to `total`."""
-    frames = render_frames(scenario, app_name, beats, Path(out).parent / "frames")
+    frames = render_frames(scenario, app_name, beats, Path(out).parent / "frames", scenes)
     ends = list(starts[1:]) + [total]
     durations = [max(0.1, e - s) for s, e in zip(starts, ends)]
     return slideshow(frames, durations, out)

@@ -9,7 +9,6 @@ import yaml
 
 from agent.config import Config, load_apps, load_config
 from agent.models import AppProfile, GateResult, PlanSlot, ReelDraft
-from agent.models import Beat
 from agent.quality.gate import normalize_draft, run_gate
 from agent.quality.hook_ko import HOOK_MAX_SYL, HOOK_MIN_SYL, score_hook
 from agent.quality.ko_text import speak_seconds, syllables
@@ -46,10 +45,20 @@ KOREAN_GUIDANCE = """# 한국어 적용 지침
 - beats[0]은 선택한 훅과 대사(spoken)와 자막(on_screen)이 글자 하나까지 같아야 한다.
 - 마지막 비트는 훅의 핵심 단어를 다시 써서 처음으로 이어지게 한다.
 
+## 비트에 보여 줄 것: screen, card, scene
+
+- `screen`: 화면 목록의 번호. 앱 기능을 보여 줄 때 쓴다.
+- `card`: 앱 색으로 그리는 글자 카드. style은 statement(한 문장), list(제목+항목 최대 4개),
+  compare(제목+[전, 후]), quiz(질문+[A, B]). 제목 28자, 항목 22자 이하. 카드에 쓴 글도 금지어·AI 티 검사를 받는다.
+- `scene`: AI가 만드는 상황 사진의 영어 프롬프트(한두 문장). 사진 속 글자·간판·로고 금지, 사람 얼굴이 보이지 않게
+  (손, 뒷모습, 사물, 공간). 병의 증상이나 의료 행위 장면은 쓰지 않는다. 한 영상에 최대 3개.
+- 한 비트에는 셋 중 하나만 쓴다. 마지막 비트(CTA)는 아무것도 쓰지 않는다(앱 아이콘이 나온다).
+- 슬롯의 "형식"에 맞춰 구성한다(사용자 메시지의 "형식" 안내를 따른다).
+
 ## 화면 고르기 (화면 목록이 있을 때)
 
 - 영상은 앱 스토어 스크린샷으로 만든다. 각 비트의 `screen`에 그 비트 대사가 말하는 내용이 보이는 화면 번호를 적는다.
-- 첫 비트(훅)는 화면 없이 큰 글자만, 마지막 비트(CTA)는 앱 아이콘만 나온다. 두 비트의 `screen`은 null로 둔다.
+- 첫 비트(훅)는 화면 없이 큰 글자만 나온다(scene이 있으면 그 사진 위에). 마지막 비트(CTA)는 앱 아이콘만 나온다. 두 비트의 `screen`은 null로 둔다.
 - 대사는 고른 화면에 실제로 보이는 기능만 말한다. 같은 화면을 세 비트 넘게 연달아 쓰지 않는다.
 """
 
@@ -85,6 +94,19 @@ def _scenario_shows(app: AppProfile, slot: PlanSlot) -> str:
     return "시나리오 없음"
 
 
+FORMAT_GUIDE = {
+    "demo": "앱 시연. 중간 비트는 모두 screen으로 기능을 하나씩 보여 준다. card와 scene은 쓰지 않는다.",
+    "scene": "공감 상황. 훅 비트와 그다음 비트에 scene(그 문제가 일어나는 순간의 사진)을 쓰고, "
+             "이어지는 비트는 screen으로 앱이 그 순간을 어떻게 바꾸는지 보여 준다. scene은 2~3개.",
+    "compare": "전후 비교. 문제를 말한 뒤 한 비트에 card(style=compare, items=[앱 없이 하던 방식, 앱으로 하는 방식])를 쓰고, "
+               "이어서 screen으로 '후'를 실제 화면으로 보여 준다.",
+    "checklist": "체크리스트. '○○할 때 N가지'를 card(style=list) 비트 2~4개로 한 항목씩 쌓아 보여 준다"
+                 "(각 비트의 items는 그때까지의 항목 전체). 그 뒤 screen 1~2개로 앱이 돕는 부분을 보여 준다.",
+    "quiz": "선택 퀴즈. card(style=quiz, title=시청자에게 묻는 질문, items=[A, B])로 시작해 잠깐 고민하게 하고, "
+            "다음 비트에서 앱이 고르는 방식을 screen으로 보여 준다. 댓글을 따로 요청하지 않는다(CTA는 프로필 링크 하나).",
+}
+
+
 def _build_user_message(
     app: AppProfile, slot: PlanSlot, feedback: list[str], previous: ReelDraft | None = None
 ) -> str:
@@ -94,7 +116,8 @@ def _build_user_message(
         f"## 슬롯\n"
         f"- 주차: {slot.week}\n- 요일: {slot.day}\n- 앱: {slot.app_id}\n"
         f"- 문제: {slot.problem}\n- 시나리오: {slot.scenario_id or '없음'}\n"
-        f"- 훅 공식 힌트: {slot.hook_formula_hint}\n\n"
+        f"- 훅 공식 힌트: {slot.hook_formula_hint}\n"
+        f"- 형식: {slot.format} — {FORMAT_GUIDE.get(slot.format, FORMAT_GUIDE['demo'])}\n\n"
         f"## 화면에 보여 주는 기능(shows)\n{_scenario_shows(app, slot)}\n"
     )
     if feedback:
@@ -146,7 +169,8 @@ def align_first_beat(draft: ReelDraft) -> ReelDraft:
     if not (0 <= draft.chosen < len(draft.hooks)) or not draft.beats:
         return draft
     hook = draft.hooks[draft.chosen]
-    beats = [Beat(spoken=hook.spoken, on_screen=hook.on_screen), *draft.beats[1:]]
+    first = draft.beats[0].model_copy(update={"spoken": hook.spoken, "on_screen": hook.on_screen})
+    beats = [first, *draft.beats[1:]]
     return draft.model_copy(update={"beats": beats})
 
 
@@ -199,7 +223,7 @@ def write_reel(
             feedback = list(result.reasons)
             continue
         draft = align_first_beat(normalize_draft(draft))
-        result = run_gate(draft, app, cfg)
+        result = run_gate(draft, app, cfg, fmt=slot.format)
         if result.passed:
             return draft, result, attempts
         feedback = list(result.reasons) + _hints(draft, cfg)

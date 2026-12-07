@@ -111,3 +111,27 @@ def test_normalize_draft_is_public_and_cleans_text(cfg, pickit):
     n = normalize_draft(d)
     assert not any(c in n.caption for c in "\u200b\u2014\u201c\u201d")
     assert d.caption != n.caption
+
+
+def test_normalize_keeps_beat_visuals():
+    from agent.models import Beat, Card
+    from agent.quality.gate import normalize_draft
+    d = load_draft("good.json")
+    d.beats[1] = Beat(spoken="a — b", on_screen="c", screen=2,
+                      card=Card(style="list", title="제목 — 하나", items=["“항목”"]), scene="hands")
+    n = normalize_draft(d).beats[1]
+    assert n.screen == 2 and n.scene == "hands"
+    assert "—" not in n.card.title and "“" not in n.card.items[0]
+
+
+def test_format_requirements():
+    from agent.models import Card
+    from agent.quality.gate import format_reasons
+    d = load_draft("good.json")
+    assert any("compare 카드" in r for r in format_reasons(d, "compare", 3))
+    d.beats[1].card = Card(style="compare", title="비교", items=["전", "후"])
+    assert format_reasons(d, "compare", 3) == []
+    assert any("scene" in r for r in format_reasons(d, "scene", 3))
+    d.beats[1].card = Card(style="list", title="가" * 40, items=["나" * 30])
+    reasons = format_reasons(d, "demo", 3)
+    assert any("카드 제목" in r for r in reasons) and any("카드 항목" in r for r in reasons)

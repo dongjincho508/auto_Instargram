@@ -11,6 +11,8 @@ GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
 3. 앱 스토어 스크린샷으로 화면 구성: 훅 카드(큰 글자) → 비트마다 대본이 고른 스크린샷 카드 → 앱 아이콘 카드.
    스크린샷은 `assets/screens/<앱>/`에 있고, 앱 저장소에서 다시 만들었으면 `python tools/sync_screens.py`로 새로 받습니다.
    (예전 방식인 에뮬레이터·브라우저 실시간 녹화는 `live_recording`을 켰을 때만 씁니다.)
+   영상 형식은 주마다 돌아갑니다: demo(앱 시연), scene(AI 상황 사진), compare(전후 비교 카드),
+   checklist(체크리스트 카드), quiz(A/B 퀴즈 카드). `config.yaml`의 `formats`에서 고를 수 있습니다.
 4. ffmpeg로 `final.mp4`(1080x1920, 30fps, 15~45초)와 `cover.jpg`, `summary.md` 합성
 5. 영상은 Artifacts로 업로드하고, `runs/`의 메타데이터(json, md, ass)는 `github-actions[bot]`이 커밋
 
@@ -25,6 +27,16 @@ GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
 | `ANTHROPIC_API_KEY` | 대본 생성 | [Anthropic Console](https://console.anthropic.com) → API Keys → Create Key 후 값을 복사 |
 | `GCP_TTS_CREDENTIALS_JSON` | 한국어 음성 합성 | Google Cloud 프로젝트에서 Cloud Text-to-Speech API를 사용 설정 → IAM 및 관리자 → 서비스 계정 생성 → 키 → 키 추가 → JSON. 내려받은 JSON 파일 내용을 **통째로** 붙여넣기 |
 | `APP_REPOS_TOKEN` | 앱 소스 저장소 클론 | GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access는 앱 7개 저장소(`dongjincho508/DrugAlert` 등)만 선택하고, Permissions → Repository → Contents를 **Read-only**로 설정 |
+
+### AI 상황 사진 (scene 형식)
+
+TTS와 같은 Google Cloud 서비스 계정으로 Vertex AI Imagen을 씁니다. 처음 한 번 아래를 설정하세요.
+
+1. Google Cloud 콘솔 → API 및 서비스 → 라이브러리에서 **Vertex AI API** 사용 설정
+2. IAM 및 관리자 → IAM → TTS용 서비스 계정에 **Vertex AI 사용자(Vertex AI User)** 역할 추가
+
+설정이 없거나 이미지 생성이 실패해도 영상은 만들어지고, 그 장면은 스크린샷으로 대신합니다(`summary.md`의 사유·참고 칸에 표시).
+사진은 글자 없이, 얼굴이 보이지 않게(손·뒷모습·사물) 만들도록 프롬프트에 고정해 두었습니다.
 
 ## 수동 실행
 

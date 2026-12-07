@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Callable
 
 from agent.compose import TAIL, build_ass, compose_reel, fit_video, probe
+from agent.images import ImageGen, ImagenGen
 from agent.record.screens import caption_layout, screens_video
 from agent.config import Config, load_apps, load_config
 from agent.models import AppProfile, PlanSlot, Scenario, SlotResult
@@ -24,6 +25,8 @@ class Deps:
     tts: TTSEngine
     recorders: dict[str, Callable] = field(default_factory=dict)
     apk_token: str = ""
+    # AI scene photos; None = no image API, scene beats fall back to their screenshot.
+    images: ImageGen | None = None
 
 
 def default_deps(cfg: Config) -> Deps:
@@ -47,8 +50,15 @@ def default_deps(cfg: Config) -> Deps:
     def mockup(sc: Scenario, out: Path, seconds: float | None = None) -> Path:
         return mockup_video(Path(sc.file), seconds or 45.0, out)
 
+    images = None
+    try:
+        images = ImagenGen(cfg.image_model, cfg.image_location)
+    except Exception as e:  # noqa: BLE001 - no credentials or library: run without AI photos
+        print(f"AI 이미지 생성을 쓸 수 없어 스크린샷으로 대신합니다: {e}", file=sys.stderr)
+
     return Deps(client=anthropic.Anthropic(), tts=GoogleTTS(cfg.tts_voice, cfg.tts_speaking_rate),
-                recorders={"web": web, "android": android, "mockup": mockup}, apk_token=token)
+                recorders={"web": web, "android": android, "mockup": mockup}, apk_token=token,
+                images=images)
 
 
 class StageError(Exception):
@@ -102,9 +112,11 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
         raw = d / "raw" / "raw.mp4"
         raw.parent.mkdir(exist_ok=True)
         layout = None
+        notes: list[str] = []
         if scenario.kind == "screens":
+            scenes = _make_scenes(deps.images, draft.beats, cfg.max_scene_images, d / "scenes", notes)
             raw = _stage("화면 구성", lambda: screens_video(
-                scenario, app.name, draft.beats, starts, total + TAIL, raw))
+                scenario, app.name, draft.beats, starts, total + TAIL, raw, scenes))
             layout = caption_layout(draft.beats)
         else:
             raw = _stage("녹화", lambda: _record(deps.recorders[scenario.kind], scenario, raw, total + TAIL))
@@ -120,7 +132,7 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
                            check=True, capture_output=True)
 
         _stage("합성", compose)
-        return SlotResult(slot=slot, status="done", attempts=attempts,
+        return SlotResult(slot=slot, status="done", attempts=attempts, reason="; ".join(notes),
                           seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
     except StageError as e:
         return SlotResult(slot=slot, status="failed", attempts=attempts, reason=str(e),
@@ -128,6 +140,27 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
     except Exception as e:  # noqa: BLE001
         return SlotResult(slot=slot, status="failed", attempts=attempts, reason=f"제작 실패: {e}",
                           seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
+
+
+def _make_scenes(images: ImageGen | None, beats, limit: int, out_dir: Path, notes: list[str]) -> dict[int, Path]:
+    """Generate the scene photos; a failure only drops that photo (the beat shows its screenshot)."""
+    wanted = [(i, b.scene) for i, b in enumerate(beats) if b.scene][:limit]
+    if not wanted:
+        return {}
+    if images is None:
+        notes.append(f"AI 이미지 {len(wanted)}장을 만들 수 없어 스크린샷으로 대신했습니다")
+        return {}
+    scenes: dict[int, Path] = {}
+    for i, prompt in wanted:
+        target = out_dir / f"{i:02d}.png"
+        if target.exists():  # re-run of the same slot: keep the photo already paid for
+            scenes[i] = target
+            continue
+        try:
+            scenes[i] = images.generate(prompt, target)
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"{i + 1}번째 비트 AI 이미지 실패, 스크린샷으로 대신함: {e}")
+    return scenes
 
 
 def _record(recorder, scenario: Scenario, out: Path, seconds: float) -> Path:
@@ -147,8 +180,8 @@ def _clean_reason(reason: str, limit: int = 200) -> str:
 
 
 def _summary(week: str, results: list[SlotResult], infos: dict[int, dict]) -> str:
-    rows = ["| 슬롯 | 앱 | 훅 | 훅 점수 | 훅 길이(초) | 길이(초) | 상태 | 실패 사유 |",
-            "|---|---|---|---|---|---|---|---|"]
+    rows = ["| 슬롯 | 앱 | 형식 | 훅 | 훅 점수 | 훅 길이(초) | 길이(초) | 상태 | 사유·참고 |",
+            "|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         i = infos.get(r.slot.index, {})
         g = i.get("gate", {})
@@ -156,7 +189,7 @@ def _summary(week: str, results: list[SlotResult], infos: dict[int, dict]) -> st
         score = f"{g['hook_score']:.0f}" if "hook_score" in g else "-"
         secs = r.seconds if r.seconds is not None else i.get("seconds", "-")
         hook_secs = r.hook_seconds if r.hook_seconds is not None else "-"
-        rows.append(f"| {r.slot.index} {r.slot.day} | {r.slot.app_id} | {hook} | {score} | {hook_secs} "
+        rows.append(f"| {r.slot.index} {r.slot.day} | {r.slot.app_id} | {r.slot.format} | {hook} | {score} | {hook_secs} "
                     f"| {secs} | {r.status} | {_clean_reason(r.reason)} |")
     return f"# {week} 제작 결과\n\n" + "\n".join(rows) + "\n"
 

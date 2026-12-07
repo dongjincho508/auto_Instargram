@@ -31,14 +31,50 @@ def normalize_draft(draft: ReelDraft) -> ReelDraft:
     return ReelDraft(
         hooks=[Hook(formula=h.formula, spoken=n(h.spoken), on_screen=n(h.on_screen)) for h in draft.hooks],
         chosen=draft.chosen,
-        beats=[Beat(spoken=n(b.spoken), on_screen=n(b.on_screen)) for b in draft.beats],
+        beats=[b.model_copy(update={
+            "spoken": n(b.spoken), "on_screen": n(b.on_screen),
+            "card": b.card.model_copy(update={"title": n(b.card.title), "items": [n(i) for i in b.card.items]})
+            if b.card else None,
+        }) for b in draft.beats],
         caption=n(draft.caption),
         hashtags=[n(t) for t in draft.hashtags],
     )
 
 
+CARD_TITLE_MAX, CARD_ITEM_MAX, CARD_ITEMS_MAX = 28, 22, 4
+
+
+def format_reasons(d: ReelDraft, fmt: str, max_scenes: int) -> list[str]:
+    """What the slot's format requires of the beats."""
+    cards = [b.card for b in d.beats if b.card]
+    scenes = [b for b in d.beats if b.scene]
+    reasons: list[str] = []
+    if len(scenes) > max_scenes:
+        reasons.append(f"scene이 {len(scenes)}개입니다. {max_scenes}개 이하여야 합니다")
+    if fmt == "scene" and not scenes:
+        reasons.append("형식이 scene인데 scene(상황 장면)을 쓴 비트가 없습니다")
+    if fmt == "compare" and not any(c.style == "compare" and len(c.items) == 2 for c in cards):
+        reasons.append("형식이 compare인데 items가 [전, 후] 2개인 compare 카드가 없습니다")
+    if fmt == "checklist" and sum(c.style == "list" for c in cards) < 2:
+        reasons.append("형식이 checklist인데 list 카드가 2개 미만입니다")
+    if fmt == "quiz" and not any(c.style == "quiz" and len(c.items) == 2 for c in cards):
+        reasons.append("형식이 quiz인데 items가 [A, B] 2개인 quiz 카드가 없습니다")
+    for i, c in enumerate((b.card for b in d.beats), start=1):
+        if c is None:
+            continue
+        if len(c.title) > CARD_TITLE_MAX:
+            reasons.append(f"{i}번째 비트 카드 제목이 {len(c.title)}자입니다. {CARD_TITLE_MAX}자 이하로 줄이세요")
+        if len(c.items) > CARD_ITEMS_MAX:
+            reasons.append(f"{i}번째 비트 카드 항목이 {len(c.items)}개입니다. {CARD_ITEMS_MAX}개 이하여야 합니다")
+        for item in c.items:
+            if len(item) > CARD_ITEM_MAX:
+                reasons.append(f"{i}번째 비트 카드 항목 '{item}'이 {len(item)}자입니다. {CARD_ITEM_MAX}자 이하로 줄이세요")
+    return reasons
+
+
 def run_gate(
-    draft: ReelDraft, app: AppProfile, cfg: Config, voice_path: Path = Path("brand/voice.md")
+    draft: ReelDraft, app: AppProfile, cfg: Config, voice_path: Path = Path("brand/voice.md"),
+    fmt: str = "demo",
 ) -> GateResult:
     d = normalize_draft(draft)
     reasons: list[str] = []
@@ -64,6 +100,8 @@ def run_gate(
     )
     reasons.extend(beat_reasons)
 
+    reasons.extend(format_reasons(d, fmt, cfg.max_scene_images))
+
     if len(d.hashtags) != 3:
         reasons.append(f"해시태그가 {len(d.hashtags)}개입니다. 정확히 3개여야 합니다")
 
@@ -72,6 +110,8 @@ def run_gate(
         texts += [(f"{i}번 훅 대사", h.spoken), (f"{i}번 훅 자막", h.on_screen)]
     for i, b in enumerate(d.beats, start=1):
         texts += [(f"{i}번째 비트 대사", b.spoken), (f"{i}번째 비트 자막", b.on_screen)]
+        if b.card:
+            texts += [(f"{i}번째 비트 카드", t) for t in [b.card.title, *b.card.items]]
     texts.append(("캡션", d.caption))
     texts += [(f"해시태그 {i}", t) for i, t in enumerate(d.hashtags, start=1)]
 
