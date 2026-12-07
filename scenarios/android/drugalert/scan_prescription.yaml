@@ -9,18 +9,33 @@ appId: com.drugalert.app
       visible: "시작하기"
     commands:
       - tapOn: "시작하기"
+# Permission dialogs follow the emulator locale (usually English).
 - runFlow:
     when:
-      visible: "허용"
+      visible: "(허용|Allow)"
     commands:
-      - tapOn: "허용"
+      - tapOn: "(허용|Allow)"
 - assertVisible: "약 등록하기"
 - tapOn: "약 등록하기"
 - assertVisible: "처방전을 사진으로 찍어주세요."
 - tapOn: "앨범에서 선택하기"
-# system photo picker: first image is prescription.png (the only pushed fixture)
-- tapOn:
-    point: "20%,25%"
+# Android 14 system photo picker. prescription.png is the only pushed image.
+# Photo cells are described as "Photo taken on <date>"; the "Photos" tab must not match. Fallback: point tap.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "(Photo taken.*|.*촬영.*사진.*)"
+    commands:
+      - tapOn:
+          point: "20%,25%"
+- runFlow:
+    when:
+      visible: "(Photo taken.*|.*촬영.*사진.*)"
+    commands:
+      - tapOn:
+          text: "(Photo taken.*|.*촬영.*사진.*)"
+          index: 0
 - extendedWaitUntil:
     visible: "약 .*개를 찾았어요.*"
     timeout: 60000
