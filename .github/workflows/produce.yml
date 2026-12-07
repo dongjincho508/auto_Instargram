@@ -97,6 +97,15 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+      - name: Upload Maestro debug screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: maestro-debug-${{ inputs.week }}
+          path: ~/.maestro/tests
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Commit run metadata
         if: always()
         env:

@@ -150,3 +150,31 @@ def test_retry_feeds_back_too_many_eojeol_reason(cfg, pickit, slot):
     draft, gate, attempts = write_reel(fake, cfg, pickit, slot)
     assert attempts == 2 and gate.passed
     assert "6어절을 넘습니다" in fake.calls[1]["messages"][0]["content"]
+
+
+def test_retry_shows_previous_draft_and_syllable_counts(cfg, pickit, slot):
+    fake = FakeClient([bad_draft(), good_draft()])
+    write_reel(fake, cfg, pickit, slot)
+    retry = fake.calls[1]["messages"][0]["content"]
+    assert "## 이전 초안" in retry and "한참을 허비한" in retry
+    assert "음절입니다. 16음절 이하로 줄이세요" in retry
+
+
+def test_first_beat_is_aligned_to_chosen_hook(cfg, pickit, slot):
+    d = good_draft()
+    d.beats[0].on_screen = "다른 자막"
+    draft, gate, _ = write_reel(FakeClient([d]), cfg, pickit, slot)
+    assert gate.passed
+    hook = draft.hooks[draft.chosen]
+    assert (draft.beats[0].spoken, draft.beats[0].on_screen) == (hook.spoken, hook.on_screen)
+
+
+def test_failed_run_keeps_last_draft(cfg, pickit, slot):
+    draft, gate, _ = write_reel(FakeClient([bad_draft()] * 3), cfg, pickit, slot)
+    assert draft is None and gate.last_draft is not None
+    assert "한참을 허비한" in gate.last_draft.hooks[0].spoken
+
+
+def test_prompt_states_numeric_limits(cfg):
+    p = build_system_prompt(cfg)
+    assert "8~16음절" in p and "22음절 이하" in p and "셨죠?" in p

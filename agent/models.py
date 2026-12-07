@@ -74,6 +74,8 @@ class GateResult(BaseModel):
     hook_score: float
     total_seconds: float
     reasons: list[str]
+    # The last draft that failed, kept so a failed slot can be diagnosed.
+    last_draft: ReelDraft | None = None
 
 
 class SlotResult(BaseModel):

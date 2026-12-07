@@ -81,9 +81,11 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
         if scenario is None:
             raise StageError(f"시나리오 없음: {slot.scenario_id}")
         draft, gate, attempts = _stage("대본 작성", lambda: write_reel(deps.client, cfg, app, slot))
-        info = {"gate": gate.model_dump(), "attempts": attempts}
+        info = {"gate": gate.model_dump(exclude={"last_draft"}), "attempts": attempts}
         if draft is None:
-            _write_json(d / "reel.json", {"draft": None, **info})
+            last = gate.last_draft.model_dump() if gate.last_draft else None
+            info["hook"] = _hook_text(last)
+            _write_json(d / "reel.json", {"draft": None, "last_draft": last, **info})
             return SlotResult(slot=slot, status="failed", attempts=attempts,
                               reason="대본 작성 실패: " + "; ".join(gate.reasons)), info
         _write_json(d / "reel.json", {"draft": draft.model_dump(), **info})
@@ -196,11 +198,19 @@ def produce_week(cfg: Config, week: str, deps: Deps, only_apps: list[str] | None
     return results
 
 
+def _hook_text(draft: dict | None) -> str:
+    if not draft or not 0 <= draft.get("chosen", -1) < len(draft.get("hooks", [])):
+        return ""
+    return draft["hooks"][draft["chosen"]]["on_screen"]
+
+
 def _load_info(reel_f: Path) -> dict:
     if not reel_f.exists():
         return {}
     data = json.loads(reel_f.read_text(encoding="utf-8"))
     info = {"gate": data.get("gate", {}), "attempts": data.get("attempts", 0)}
+    if not data.get("draft") and data.get("last_draft"):
+        info["hook"] = _hook_text(data["last_draft"])
     d = data.get("draft")
     if d:
         info["hook"] = d["hooks"][d["chosen"]]["on_screen"]

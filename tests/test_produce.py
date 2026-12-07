@@ -245,3 +245,19 @@ def test_only_absent_from_saved_plan_warns(cfg, deps, apps, tmp_path, capsys):
     produce_week(cfg, "2026-W50", deps, ["pickit", "drugalert"], apps=apps)
     err = capsys.readouterr().err
     assert "drugalert" in err and "plan.json" in err
+
+
+def test_failed_script_saves_last_draft_and_hook(cfg, deps, apps, tmp_path):
+    bad = json.loads(GOOD)
+    bad["hashtags"] = ["#하나"]  # gate fails: hashtags must be exactly 3
+    deps.client.beta.messages.parse = lambda **kw: SimpleNamespace(
+        stop_reason="end_turn", stop_details=None, parsed_output=ReelDraft(**bad))
+    res = run(cfg, deps, apps)
+    assert all(r.status == "failed" for r in res)
+    slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
+    reel = json.loads((slot_dir / "reel.json").read_text(encoding="utf-8"))
+    assert reel["draft"] is None and reel["last_draft"]["hashtags"] == ["#하나"]
+    assert "last_draft" not in reel["gate"]
+    summary = (tmp_path / "runs" / "2026-W50" / "summary.md").read_text(encoding="utf-8")
+    hook = bad["hooks"][bad["chosen"]]["on_screen"]
+    assert hook in summary
