@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>insumore 앱 모음 | 생활 속 불편을 푸는 앱 7개</title>
+<meta name="description" content="약 챙기기, 점심 메뉴, 오늘 옷차림까지. 1인 개발자가 만든 생활 앱 7개를 한곳에서 받아 보세요.">
+<meta property="og:title" content="insumore 앱 모음">
+<meta property="og:description" content="매일 하는 작은 고민, 앱이 대신 챙겨 드려요. 생활 앱 7개.">
+<meta property="og:image" content="icons/profile.png">
+<meta name="theme-color" content="#181c2c">
+<link rel="icon" href="icons/profile.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root { --navy:#181c2c; --ink:#1e2026; --sub:#6b6f7b; --line:#eceef2; --bg:#f5f6f9; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  header { background: var(--navy); color: #fff; text-align: center; padding: 44px 24px 64px; }
+  header img { width: 84px; height: 84px; border-radius: 50%; display: block; margin: 0 auto 16px; }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  header p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: #c9ccd6; }
+  main { max-width: 480px; margin: -36px auto 0; padding: 0 16px 40px; }
+  .app { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 20px; padding: 16px;
+         margin-bottom: 12px; box-shadow: 0 6px 20px rgba(24,28,44,.06); text-decoration: none; color: inherit;
+         transition: transform .12s ease; scroll-margin-top: 16px; }
+  .app:active { transform: scale(.98); }
+  .app:target { outline: 3px solid var(--c); }
+  .app img { width: 60px; height: 60px; border-radius: 15px; flex: none; }
+  .txt { flex: 1; min-width: 0; }
+  .who { font-size: 12px; font-weight: 700; color: var(--c); }
+  .name { font-size: 17px; font-weight: 800; margin-top: 2px; letter-spacing: -0.01em; }
+  .line { font-size: 14px; color: var(--sub); line-height: 1.45; margin-top: 3px; }
+  .go { flex: none; font-size: 13px; font-weight: 700; color: #fff; background: var(--c); border-radius: 999px;
+        padding: 9px 13px; white-space: nowrap; }
+  footer { text-align: center; font-size: 13px; color: var(--sub); line-height: 1.7; padding: 8px 24px 40px; }
+  footer a { color: var(--ink); font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/profile.png" alt="insumore 로고">
+  <h1>생활 속 불편을 푸는 앱 7개</h1>
+  <p>매일 하는 작은 고민, 앱이 대신 챙겨 드려요.<br>릴스에서 본 앱을 눌러 받아 보세요.</p>
+</header>
+<main>
+  <a class="app" id="drugalert" href="https://drugalert.insumore.co.kr" style="--c:#246cfc">
+    <img src="icons/drugalert.png" alt="">
+    <div class="txt"><div class="who">약 챙기기</div><div class="name">약알림</div>
+      <div class="line">처방전을 찍으면 복용 알람까지 맞춰져요. 부모님 약도 함께 챙겨요.</div></div>
+    <span class="go">받기</span>
+  </a>
+  <a class="app" id="pickit" href="https://pickit.insumore.co.kr" style="--c:#d98a2b">
+    <img src="icons/pickit.png" alt="">
+    <div class="txt"><div class="who">메뉴 고민</div><div class="name">픽잇</div>
+      <div class="line">짧은 질문 몇 개로 오늘 먹을 메뉴를 골라 드려요.</div></div>
+    <span class="go">받기</span>
+  </a>
+  <a class="app" id="dresscode" href="https://dresscode.insumore.co.kr" style="--c:#2f8ed6">
+    <img src="icons/dresscode.png" alt="">
+    <div class="txt"><div class="who">옷차림 고민</div><div class="name">오늘 뭐 입지</div>
+      <div class="line">홈 화면 위젯에서 날씨에 맞는 오늘 옷차림을 바로 봐요.</div></div>
+    <span class="go">받기</span>
+  </a>
+  <a class="app" id="malbut" href="https://malbut.insumore.co.kr" style="--c:#e46c0c">
+    <img src="icons/malbut.png" alt="">
+    <div class="txt"><div class="who">어르신 일정·메모</div><div class="name">말벗</div>
+      <div class="line">버튼 하나 누르고 말하면 일정과 메모로 저장되고, 제때 알려 드려요.</div></div>
+    <span class="go">받기</span>
+  </a>
+  <a class="app" id="skyletter" href="https://skyletter.insumore.co.kr" style="--c:#5a7390">
+    <img src="icons/skyletter.png" alt="">
+    <div class="txt"><div class="who">마음 전하기</div><div class="name">하늘에 보내는 편지</div>
+      <div class="line">지금은 못 한 말을 편지로 남기고, 정한 날 소중한 사람에게 전해요.</div></div>
+    <span class="go">받기</span>
+  </a>
+  <a class="app" id="dasion" href="https://dasion.insumore.co.kr" style="--c:#e83c6c">
+    <img src="icons/dasion.png" alt="">
+    <div class="txt"><div class="who">다시 시작하는 만남</div><div class="name">다시온</div>
+      <div class="line">돌싱·재혼을 위한 만남. 모든 회원이 휴대폰 본인인증을 해요.</div></div>
+    <span class="go">받기</span>
+  </a>
+  <a class="app" id="pointclock" href="https://clock.insumore.co.kr" style="--c:#4f7fe0">
+    <img src="icons/pointclock.png" alt="">
+    <div class="txt"><div class="who">스마트스토어 셀러</div><div class="name">Point-Clock</div>
+      <div class="line">시즌 검색어가 오르기 전에 알려 주고, 준비 마감일을 거꾸로 계산해요.</div></div>
+    <span class="go">받기</span>
+  </a>
+</main>
+<footer>
+  1인 개발자가 직접 만들고 고치는 앱들이에요.<br>
+  <a href="https://www.instagram.com/insumore.app/">@insumore.app</a>
+</footer>
+</body>
+</html>
