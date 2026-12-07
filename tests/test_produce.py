@@ -131,3 +131,37 @@ def test_summary_written(cfg, deps, apps, tmp_path):
     run(cfg, deps, apps)
     text = (tmp_path / "runs/2026-W50/summary.md").read_text(encoding="utf-8")
     assert "훅 점수" in text
+
+
+def test_summary_seconds_measured_not_gate_estimate(cfg, deps, apps, tmp_path):
+    res = run(cfg, deps, apps)
+    d = tmp_path / "runs/2026-W50"
+    import re
+    assert re.search(r"\| \d+\.\d \| done", (d / "summary.md").read_text(encoding="utf-8"))
+    from agent.produce import _load_info
+    info = {"seconds": 1.23}
+    for k, v in _load_info(next(d.glob("0-*")) / "reel.json").items():
+        info.setdefault(k, v)
+    assert info["seconds"] == 1.23
+
+
+def test_unknown_app_in_reused_plan_fails_slot_only(cfg, deps, apps, tmp_path):
+    run(cfg, deps, apps)
+    d = tmp_path / "runs/2026-W50"
+    (d / "1-drugalert" / "status.json").unlink(missing_ok=True)
+    for f in d.glob("*-*/status.json"):
+        f.unlink()
+    res = produce_week(cfg, "2026-W50", deps, apps={"pickit": apps["pickit"]})
+    assert {r.status for r in res} == {"done", "failed"}
+    assert any("앱 정보 없음" in r.reason for r in res)
+
+
+def test_history_reads_earlier_weeks_only(tmp_path):
+    from agent.produce import _history
+    from agent.models import PlanSlot
+    s = PlanSlot(week="2026-W49", index=0, day="mon", app_id="pickit", problem="p",
+                 scenario_id="x", hook_formula_hint="h")
+    for w in ("2026-W49", "2026-W50"):
+        (tmp_path / w).mkdir()
+        (tmp_path / w / "plan.json").write_text(json.dumps([s.model_dump()]))
+    assert len(_history(tmp_path, "2026-W50")) == 1

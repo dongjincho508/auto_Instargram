@@ -92,8 +92,7 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
         info["seconds"] = round(total, 1)
         raw = d / "raw" / "raw.mp4"
         raw.parent.mkdir(exist_ok=True)
-        rec = deps.recorders[scenario.kind]
-        raw = _stage("녹화", lambda: rec(scenario, raw))
+        raw = _stage("녹화", lambda: deps.recorders[scenario.kind](scenario, raw))
 
         def compose():
             fitted = fit_video(raw, total + 0.3, d / "fitted.mp4")
@@ -122,7 +121,7 @@ def _summary(week: str, results: list[SlotResult], infos: dict[int, dict]) -> st
     for r in results:
         i = infos.get(r.slot.index, {})
         g = i.get("gate", {})
-        hook = i.get("hook", "")
+        hook = str(i.get("hook", "")).replace("|", "/")
         score = f"{g['hook_score']:.0f}" if "hook_score" in g else "-"
         secs = i.get("seconds", "-")
         rows.append(f"| {r.slot.index} {r.slot.day} | {r.slot.app_id} | {hook} | {score} | {secs} "
@@ -157,10 +156,15 @@ def produce_week(cfg: Config, week: str, deps: Deps, only_apps: list[str] | None
                 results.append(prev)
                 infos[slot.index] = _load_info(reel_f)
                 continue
-        res, info = _make_slot(cfg, apps[slot.app_id], slot, d, deps)
+        reel_f.unlink(missing_ok=True)  # drop stale draft from an earlier attempt
+        if slot.app_id not in apps:
+            res, info = SlotResult(slot=slot, status="failed",
+                                   reason=f"앱 정보 없음: {slot.app_id}"), {}
+        else:
+            res, info = _make_slot(cfg, apps[slot.app_id], slot, d, deps)
         _write_json(status_f, res.model_dump())
-        if "hook" not in info and reel_f.exists():
-            info.update(_load_info(reel_f))
+        for k, v in _load_info(reel_f).items():
+            info.setdefault(k, v)
         results.append(res)
         infos[slot.index] = info
     (wk / "summary.md").write_text(_summary(week, results, infos), encoding="utf-8")
