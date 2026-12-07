@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Callable
 
 from agent.compose import TAIL, build_ass, compose_reel, fit_video, probe
+from agent.record.screens import caption_layout, screens_video
 from agent.config import Config, load_apps, load_config
 from agent.models import AppProfile, PlanSlot, Scenario, SlotResult
 from agent.planner import plan_week
@@ -100,12 +101,18 @@ def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps
             raise StageError(f"음성 길이 {seconds:.1f}초가 {cfg.min_seconds}~{cfg.max_seconds}초 범위를 벗어납니다")
         raw = d / "raw" / "raw.mp4"
         raw.parent.mkdir(exist_ok=True)
-        raw = _stage("녹화", lambda: _record(deps.recorders[scenario.kind], scenario, raw, total + TAIL))
+        layout = None
+        if scenario.kind == "screens":
+            raw = _stage("화면 구성", lambda: screens_video(
+                scenario, app.name, draft.beats, starts, total + TAIL, raw))
+            layout = caption_layout(draft.beats)
+        else:
+            raw = _stage("녹화", lambda: _record(deps.recorders[scenario.kind], scenario, raw, total + TAIL))
 
         def compose():
             fitted = fit_video(raw, total + 0.3, d / "fitted.mp4")
             ass = d / "subs.ass"
-            ass.write_text(build_ass(draft.beats, starts, total), encoding="utf-8")
+            ass.write_text(build_ass(draft.beats, starts, total, layout=layout), encoding="utf-8")
             music = Path("assets/music") / f"{app.music_mood}.mp3"
             final = compose_reel(fitted, voice, music, ass, d / "final.mp4")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1.0", "-i", str(final),

@@ -8,10 +8,15 @@ on:
         required: true
         type: string
       only:
-        description: "Comma-separated app ids"
+        description: "Comma-separated app ids (empty = all apps)"
         required: false
-        default: "pickit,drugalert"
+        default: ""
         type: string
+      live_recording:
+        description: "Legacy live recording (Android emulator, web browser). Store-screenshot reels need neither."
+        required: false
+        default: false
+        type: boolean
   # Phase 1: manual runs only. Enable the schedule in phase 2.
   # schedule:
   #   - cron: "0 12 * * 0"  # Sunday 21:00 KST
@@ -38,15 +43,17 @@ jobs:
       - name: Validate inputs
         run: |
           [[ "$WEEK" =~ ^[0-9]{4}-W[0-9]{2}$ ]] || { echo "invalid week: $WEEK" >&2; exit 1; }
-          [[ "$ONLY" =~ ^[a-z,]+$ ]] || { echo "invalid only: $ONLY" >&2; exit 1; }
+          [[ "$ONLY" =~ ^[a-z,]*$ ]] || { echo "invalid only: $ONLY" >&2; exit 1; }
 
       - name: Enable KVM
+        if: ${{ inputs.live_recording }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - uses: actions/setup-java@v5
+        if: ${{ inputs.live_recording }}
         with:
           distribution: temurin
           java-version: "17"
@@ -62,15 +69,25 @@ jobs:
         run: pip install -e '.[dev]'
 
       - name: Install Playwright chromium
+        if: ${{ inputs.live_recording }}
         run: python -m playwright install --with-deps chromium
 
       - name: Install Maestro
+        if: ${{ inputs.live_recording }}
         run: |
           export MAESTRO_VERSION=1.40.0
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      - name: Produce videos
+        if: ${{ !inputs.live_recording }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GCP_TTS_CREDENTIALS_JSON: ${{ secrets.GCP_TTS_CREDENTIALS_JSON }}
+        run: python -m agent.produce --week "$WEEK" --only "$ONLY"
+
       - name: Produce videos (Android emulator)
+        if: ${{ inputs.live_recording }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -98,7 +115,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload Maestro debug screenshots
-        if: always()
+        if: ${{ always() && inputs.live_recording }}
         uses: actions/upload-artifact@v6
         with:
           name: maestro-debug-${{ inputs.week }}

@@ -45,6 +45,12 @@ KOREAN_GUIDANCE = """# 한국어 적용 지침
 - 전체 대사 길이: 15~45초(약 85~245음절). 비트는 6~9개가 알맞다.
 - beats[0]은 선택한 훅과 대사(spoken)와 자막(on_screen)이 글자 하나까지 같아야 한다.
 - 마지막 비트는 훅의 핵심 단어를 다시 써서 처음으로 이어지게 한다.
+
+## 화면 고르기 (화면 목록이 있을 때)
+
+- 영상은 앱 스토어 스크린샷으로 만든다. 각 비트의 `screen`에 그 비트 대사가 말하는 내용이 보이는 화면 번호를 적는다.
+- 첫 비트(훅)는 화면 없이 큰 글자만, 마지막 비트(CTA)는 앱 아이콘만 나온다. 두 비트의 `screen`은 null로 둔다.
+- 대사는 고른 화면에 실제로 보이는 기능만 말한다. 같은 화면을 세 비트 넘게 연달아 쓰지 않는다.
 """
 
 
@@ -72,7 +78,10 @@ def build_system_prompt(cfg: Config) -> str:
 def _scenario_shows(app: AppProfile, slot: PlanSlot) -> str:
     for sc in app.scenarios:
         if sc.id == slot.scenario_id:
-            return sc.shows
+            if sc.kind != "screens":
+                return sc.shows
+            listing = "\n".join(f"- {i}: {s.shows}" for i, s in enumerate(sc.screens))
+            return (f"{sc.shows}\n\n### 화면 목록 (각 비트의 screen에 번호를 적으세요)\n{listing}\n")
     return "시나리오 없음"
 
 

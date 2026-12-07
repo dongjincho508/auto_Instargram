@@ -8,7 +8,9 @@ GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
 
 1. Claude로 한국어 대본 작성 및 훅 점수 검사 (`hook_pass` 이상만 통과)
 2. Google Cloud TTS로 음성 생성, 자막(ass) 생성
-3. 앱별 시나리오에 따라 Android 에뮬레이터에서 앱 화면을 Maestro로 녹화
+3. 앱 스토어 스크린샷으로 화면 구성: 훅 카드(큰 글자) → 비트마다 대본이 고른 스크린샷 카드 → 앱 아이콘 카드.
+   스크린샷은 `assets/screens/<앱>/`에 있고, 앱 저장소에서 다시 만들었으면 `python tools/sync_screens.py`로 새로 받습니다.
+   (예전 방식인 에뮬레이터·브라우저 실시간 녹화는 `live_recording`을 켰을 때만 씁니다.)
 4. ffmpeg로 `final.mp4`(1080x1920, 30fps, 15~45초)와 `cover.jpg`, `summary.md` 합성
 5. 영상은 Artifacts로 업로드하고, `runs/`의 메타데이터(json, md, ass)는 `github-actions[bot]`이 커밋
 
@@ -28,7 +30,7 @@ GitHub Actions에서 수동으로 실행하면 다음을 수행합니다.
 
 1. 저장소의 Actions 탭 → 왼쪽에서 **produce** 선택 → **Run workflow**
 2. `week`에 `2026-W50` 같은 ISO 주차를 입력 (필수)
-3. `only`는 기본값 `pickit,drugalert` (쉼표로 구분한 앱 id)
+3. `only`는 비우면 7개 앱 전체, 일부만 만들려면 쉼표로 구분한 앱 id (예: `pickit,drugalert`)
 4. `workflow_dispatch` 워크플로는 파일이 **기본 브랜치에 머지된 뒤에야** Actions UI에 나타나고 API로 실행할 수 있습니다. 먼저 기본 브랜치에 머지하세요. 이후 다른 브랜치로 시험할 때는 `gh workflow run produce.yml --ref <브랜치> -f week=2026-W50 -f only=pickit,drugalert` 를 사용합니다.
 5. 실행 시간은 에뮬레이터 부팅 포함 수십 분이며, 제한은 90분입니다.
 

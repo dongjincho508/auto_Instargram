@@ -1,0 +1,33 @@
+# Store screenshots and icons, copied from each app's repository by tools/sync_screens.py.
+# Re-run the script after an app regenerates its screenshots.
+drugalert:
+  repo: dongjincho508/DrugAlert
+  icon: docs/store/icon-512.png
+  dir: docs/store/screenshots
+pickit:
+  repo: dongjincho508/pickit
+  icon: android-app/store/play-icon-512.png
+  dir: android-app/store/screenshots
+dasion:
+  repo: dongjincho508/dasion
+  icon: dasion/docs/play-store/graphics/icon-512.png
+  dir: dasion/docs/play-store/screenshots
+  # No screens with people's photos (discover, profile, likes).
+  only: "0[3567]-.+\\.png"
+malbut:
+  repo: dongjincho508/malbut
+  icon: docs/play-store/graphics/icon-512.png
+  dir: docs/play-store/mockups
+skyletter:
+  repo: dongjincho508/SkyLetter
+  icon: docs/play-store/icon-512.png
+  dir: docs/play-store/screenshots
+dresscode:
+  repo: dongjincho508/dresscode
+  icon: dresscode-widget/store/icon.png
+  dir: dresscode-widget/store
+  only: "shot\\d\\.png"
+pointclock:
+  repo: dongjincho508/Point-clock
+  icon: public/icons/icon-512.png
+  dir: docs/app-store/screenshots
