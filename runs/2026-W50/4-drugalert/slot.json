@@ -1,0 +1,9 @@
+{
+  "week": "2026-W50",
+  "index": 4,
+  "day": "fri",
+  "app_id": "drugalert",
+  "problem": "약을 먹었는지 안 먹었는지 헷갈리는 순간",
+  "scenario_id": "drugalert-scan-prescription",
+  "hook_formula_hint": "5"
+}

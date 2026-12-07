@@ -1,0 +1,13 @@
+{
+  "draft": null,
+  "gate": {
+    "passed": false,
+    "hook_score": 32.5,
+    "total_seconds": 26.727272727272727,
+    "reasons": [
+      "훅 점수 32점이 기준 50점 미만입니다",
+      "훅이 4.5초로 3초를 넘습니다"
+    ]
+  },
+  "attempts": 3
+}

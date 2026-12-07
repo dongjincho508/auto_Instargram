@@ -1,0 +1,9 @@
+{
+  "week": "2026-W50",
+  "index": 3,
+  "day": "thu",
+  "app_id": "pickit",
+  "problem": "친구나 동료에게 아무거나라고 답해서 결국 어색해지는 일",
+  "scenario_id": "pickit-menu-yes-no",
+  "hook_formula_hint": "4"
+}

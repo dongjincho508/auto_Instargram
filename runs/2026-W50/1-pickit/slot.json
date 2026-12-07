@@ -1,0 +1,9 @@
+{
+  "week": "2026-W50",
+  "index": 1,
+  "day": "tue",
+  "app_id": "pickit",
+  "problem": "점심시간마다 뭐 먹을지 정하다가 10분을 쓰는 일",
+  "scenario_id": "pickit-menu-yes-no",
+  "hook_formula_hint": "2"
+}

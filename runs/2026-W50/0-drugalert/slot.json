@@ -1,0 +1,9 @@
+{
+  "week": "2026-W50",
+  "index": 0,
+  "day": "mon",
+  "app_id": "drugalert",
+  "problem": "처방받은 약을 하루 세 번 먹어야 하는데 자꾸 잊어버리는 일",
+  "scenario_id": "drugalert-scan-prescription",
+  "hook_formula_hint": "1"
+}

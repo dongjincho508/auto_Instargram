@@ -1,0 +1,47 @@
+[
+  {
+    "week": "2026-W50",
+    "index": 0,
+    "day": "mon",
+    "app_id": "drugalert",
+    "problem": "처방받은 약을 하루 세 번 먹어야 하는데 자꾸 잊어버리는 일",
+    "scenario_id": "drugalert-scan-prescription",
+    "hook_formula_hint": "1"
+  },
+  {
+    "week": "2026-W50",
+    "index": 1,
+    "day": "tue",
+    "app_id": "pickit",
+    "problem": "점심시간마다 뭐 먹을지 정하다가 10분을 쓰는 일",
+    "scenario_id": "pickit-menu-yes-no",
+    "hook_formula_hint": "2"
+  },
+  {
+    "week": "2026-W50",
+    "index": 2,
+    "day": "wed",
+    "app_id": "drugalert",
+    "problem": "처방전에 적힌 복용법을 일일이 옮겨 적고 알람을 맞추는 번거로움",
+    "scenario_id": "drugalert-scan-prescription",
+    "hook_formula_hint": "3"
+  },
+  {
+    "week": "2026-W50",
+    "index": 3,
+    "day": "thu",
+    "app_id": "pickit",
+    "problem": "친구나 동료에게 아무거나라고 답해서 결국 어색해지는 일",
+    "scenario_id": "pickit-menu-yes-no",
+    "hook_formula_hint": "4"
+  },
+  {
+    "week": "2026-W50",
+    "index": 4,
+    "day": "fri",
+    "app_id": "drugalert",
+    "problem": "약을 먹었는지 안 먹었는지 헷갈리는 순간",
+    "scenario_id": "drugalert-scan-prescription",
+    "hook_formula_hint": "5"
+  }
+]

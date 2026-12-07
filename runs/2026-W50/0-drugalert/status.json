@@ -1,0 +1,16 @@
+{
+  "slot": {
+    "week": "2026-W50",
+    "index": 0,
+    "day": "mon",
+    "app_id": "drugalert",
+    "problem": "처방받은 약을 하루 세 번 먹어야 하는데 자꾸 잊어버리는 일",
+    "scenario_id": "drugalert-scan-prescription",
+    "hook_formula_hint": "1"
+  },
+  "status": "failed",
+  "reason": "녹화 실패: Command '['maestro', 'test', 'scenarios/android/drugalert/scan_prescription.yaml']' returned non-zero exit status 1.",
+  "attempts": 2,
+  "seconds": 22.0,
+  "hook_seconds": 2.6
+}

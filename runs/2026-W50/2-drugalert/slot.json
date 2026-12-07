@@ -1,0 +1,9 @@
+{
+  "week": "2026-W50",
+  "index": 2,
+  "day": "wed",
+  "app_id": "drugalert",
+  "problem": "처방전에 적힌 복용법을 일일이 옮겨 적고 알람을 맞추는 번거로움",
+  "scenario_id": "drugalert-scan-prescription",
+  "hook_formula_hint": "3"
+}
