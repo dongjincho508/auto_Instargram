@@ -32,6 +32,10 @@ class ScriptRefused(Exception):
     """The model refused to write the script."""
 
 
+class ScriptUnreadable(Exception):
+    """The response carried no parsed draft (truncation or parse failure)."""
+
+
 def build_system_prompt(cfg: Config) -> str:
     """Fixed content only (no dates) so the prompt cache stays valid."""
     skills = Path(cfg.skills_dir)
@@ -82,6 +86,8 @@ def draft_reel(client, cfg: Config, app: AppProfile, slot: PlanSlot, feedback: l
     )
     if resp.stop_reason == "refusal":
         raise ScriptRefused(resp.stop_details)
+    if resp.parsed_output is None:
+        raise ScriptUnreadable(resp.stop_reason)
     return resp.parsed_output
 
 
@@ -102,6 +108,11 @@ def write_reel(
             draft = draft_reel(client, cfg, app, slot, feedback)
         except ScriptRefused as e:
             reason = f"모델이 거절했습니다: {_refusal_category(e.args[0] if e.args else '')}"
+            result = GateResult(passed=False, hook_score=0.0, total_seconds=0.0, reasons=[reason])
+            feedback = list(result.reasons)
+            continue
+        except ScriptUnreadable as e:
+            reason = f"모델 응답을 읽지 못했습니다: {e.args[0] if e.args else ''}"
             result = GateResult(passed=False, hook_score=0.0, total_seconds=0.0, reasons=[reason])
             feedback = list(result.reasons)
             continue

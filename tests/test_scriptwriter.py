@@ -115,3 +115,11 @@ def test_message_includes_scenario_shows(cfg, slot):
     fake = FakeClient([good_draft()])
     draft_reel(fake, cfg, app, s, [])
     assert sc.shows in fake.calls[0]["messages"][0]["content"]
+
+
+def test_missing_parsed_output_is_failed_attempt(cfg, pickit, slot):
+    trunc = SimpleNamespace(stop_reason="max_tokens", stop_details=None, parsed_output=None)
+    fake = FakeClient([trunc, good_draft()])
+    draft, gate, attempts = write_reel(fake, cfg, pickit, slot)
+    assert gate.passed and attempts == 2
+    assert "모델 응답을 읽지 못했습니다: max_tokens" in fake.calls[1]["messages"][0]["content"]
