@@ -93,3 +93,26 @@ def test_hook_hints_valid_and_skip_recent4(apps, cfg):
     assert set(hints) <= ids
     for i in range(len(hints)):
         assert hints[i] not in hints[max(0, i - 4):i]
+
+
+def test_formats_rotate_per_app_and_need_screens():
+    from agent.models import AppProfile, Scenario
+    def app(i, kind):
+        return AppProfile(id=i, name=i, package=i, audience="a", problems=["p"], features=["f"],
+                          banned_phrases=[], tone="t", music_mood="calm", link="https://x.y",
+                          scenarios=[Scenario(id=f"{i}-s", kind=kind, file="x", shows="s",
+                                              **({"screens": [{"file": "a.png", "shows": "a"}]}
+                                                 if kind == "screens" else {}))])
+    apps = {"a": app("a", "screens"), "b": app("b", "screens"), "w": app("w", "web")}
+    cfg = Config(slots_per_week=5)
+    history: list = []
+    seen: dict[str, list[str]] = {"a": [], "b": [], "w": []}
+    for wk in ["2026-W50", "2026-W51", "2026-W52"]:
+        plan = plan_week(apps, cfg, wk, history)
+        history += plan
+        for s in plan:
+            seen[s.app_id].append(s.format)
+    assert set(seen["w"]) == {"demo"}
+    for i in ("a", "b"):
+        f = seen[i]
+        assert len(set(f[:5])) == len(f[:5]), f   # no repeat before all five are used

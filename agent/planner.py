@@ -31,6 +31,25 @@ def _lru(options: list[str], used: list[str]) -> str:
     return min(options, key=lambda o: last[o])
 
 
+def _pick_format(cfg: Config, app: AppProfile, mine: list[PlanSlot], seq: list[PlanSlot]) -> str:
+    """Least recently used format for this app; ties go to the one used least recently overall.
+
+    Formats other than demo need store screenshots (a 'screens' scenario).
+    """
+    formats = list(cfg.formats) or ["demo"]
+    if not any(sc.kind == "screens" for sc in app.scenarios):
+        return "demo"
+    mine_last = {f: -1 for f in formats}
+    all_last = {f: -1 for f in formats}
+    for k, s in enumerate(mine):
+        if s.format in mine_last:
+            mine_last[s.format] = k
+    for k, s in enumerate(seq):
+        if s.format in all_last:
+            all_last[s.format] = k
+    return min(formats, key=lambda f: (mine_last[f], all_last[f], formats.index(f)))
+
+
 def plan_week(
     apps: dict[str, AppProfile],
     cfg: Config,
@@ -82,8 +101,10 @@ def plan_week(
                 hint = f
                 break
 
+        fmt = _pick_format(cfg, app, mine, seq)
+
         slot = PlanSlot(week=week, index=index, day=cfg.days[index], app_id=app_id,
-                        problem=problem, scenario_id=scenario, hook_formula_hint=hint)
+                        problem=problem, scenario_id=scenario, hook_formula_hint=hint, format=fmt)
         seq.append(slot)
         chosen.append(slot)
     return chosen

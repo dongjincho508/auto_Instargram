@@ -12,6 +12,8 @@ dependencies = [
   "pyyaml",
   "google-cloud-texttospeech",
   "playwright",
+  "pillow",
+  "google-genai",
 ]
 
 [project.optional-dependencies]

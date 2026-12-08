@@ -20,6 +20,12 @@ class Config(BaseModel):
     model: str = "claude-opus-5-5"
     skills_dir: str = ".claude/skills"
     runs_dir: str = "runs"
+    # Reel formats the planner rotates through (see agent/models.py FORMATS).
+    formats: list[str] = ["demo", "scene", "compare", "checklist", "quiz"]
+    # AI situation images (Vertex AI Imagen, same Google Cloud service account as TTS).
+    image_model: str = "imagen-4.0-fast-generate-001"
+    image_location: str = "us-central1"
+    max_scene_images: int = 3
 
 
 def load_config(path: Path) -> Config:
