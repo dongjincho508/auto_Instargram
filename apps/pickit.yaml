@@ -31,8 +31,14 @@ scenarios:
   shows: '앱 스토어 스크린샷: 상황 고르기, 직감 YES/NO 질문, 오늘의 메뉴 결과'
   screens:
   - file: 1-start.png
+    crops:
+    - {name: question-card, x: 40, y: 840, w: 1000, h: 1060}
     shows: 첫 질문 '지금 어떤 상황인가요?'. 아침·점심·저녁·술안주 중 하나만 누른다(5단계 중 1단계)
   - file: 2-yes-no.png
+    crops:
+    - {name: yes-no, x: 40, y: 840, w: 1000, h: 1060}
     shows: 직감 질문 '속까지 얼큰하게 풀리는 국물이 필요한 날인가요?'. YES·매콤하게 / NO·담백하게 / 상관없어요 중 하나를 누른다(5단계 중 4단계)
   - file: 3-result.png
+    crops:
+    - {name: today-pick, x: 40, y: 840, w: 1000, h: 1060}
     shows: 추천 완료. 오늘의 메뉴 '김치찌개'와 고른 조건(저녁·한식·국물·매콤·보통 예산), 추천 이유가 나온다

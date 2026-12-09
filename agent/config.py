@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from agent.models import AppProfile
 
@@ -20,12 +20,32 @@ class Config(BaseModel):
     model: str = "claude-opus-5-5"
     skills_dir: str = ".claude/skills"
     runs_dir: str = "runs"
-    # Reel formats the planner rotates through (see agent/models.py FORMATS).
+    # Legacy reel formats (unused by the pillar planner).
     formats: list[str] = ["demo", "scene", "compare", "checklist", "quiz"]
     # AI situation images (Vertex AI Imagen, same Google Cloud service account as TTS).
     image_model: str = "imagen-4.0-fast-generate-001"
     image_location: str = "us-central1"
     max_scene_images: int = 3
+    # Pillar of each weekly slot, in order (agent/models.py PILLARS).
+    weekly_pillars: list[str] = ["news", "list", "list", "dont", "relate"]
+    idea_candidates: int = 5
+    idea_pass: int = 70
+    idea_retries: int = 1
+    relate_seconds: tuple[int, int] = (5, 12)
+    reel_seconds: tuple[int, int] = (15, 40)
+    carousel_slides: tuple[int, int] = (5, 10)
+    research_max_uses: int = 5
+
+    @model_validator(mode="after")
+    def _check_mix(self):
+        from agent.models import PILLARS
+
+        if self.slots_per_week != len(self.weekly_pillars):
+            raise ValueError("slots_per_week must equal len(weekly_pillars)")
+        bad = [p for p in self.weekly_pillars if p not in PILLARS]
+        if bad:
+            raise ValueError(f"unknown pillars: {bad}")
+        return self
 
 
 def load_config(path: Path) -> Config:

@@ -34,8 +34,12 @@ scenarios:
   shows: '앱 스토어 스크린샷: 홈, 편지 목록, 전달 방법 고르기, 마음 노트, 나의 사람들, 받은 편지'
   screens:
   - file: 01-home.png
+    crops:
+    - {name: home-cards, x: 0, y: 180, w: 1080, h: 1300}
     shows: 홈. '오늘 한 줄이라도 남겨 볼까요?'와 전달을 기다리는 편지 수, 마음 노트 진행률, 나의 사람들, 새 편지 쓰기 버튼
   - file: 02-letters.png
+    crops:
+    - {name: letters-list, x: 0, y: 180, w: 1080, h: 1400}
     shows: '편지 목록. 곧 전달될 편지(예: 엄마 칠순 축하 편지, 정한 날 아침 전달)와 날짜를 정해 둔 편지'
   - file: 03-write.png
     shows: '언제 전할지 고르기: 날짜를 정해서 / 때가 오면 마음배달부가 / 열쇠지기와 함께 열기'
@@ -44,4 +48,6 @@ scenarios:
   - file: 05-people.png
     shows: 나의 사람들. 편지를 받을 사람과 편지를 맡아 줄 마음배달부, 열쇠지기를 한곳에서 관리한다
   - file: 06-received.png
+    crops:
+    - {name: letter, x: 0, y: 180, w: 1080, h: 1700}
     shows: 받은 편지. 정한 날 도착한 '입학 축하해, 서윤아' 편지를 받는 사람이 연다

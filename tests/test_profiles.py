@@ -67,3 +67,13 @@ def test_assets_present():
         assert (ROOT / p).stat().st_size > 0, p
     for m in ["calm", "bright", "warm"]:
         assert (ROOT / f"assets/music/{m}.mp3").stat().st_size < 2_000_000
+
+
+def test_each_app_has_two_crops_inside_image():
+    from PIL import Image
+    for app in load_apps(Path("apps")).values():
+        crops = [(sc, s, c) for sc in app.scenarios for s in sc.screens for c in s.crops]
+        assert len(crops) >= 2, app.id
+        for sc, s, c in crops:
+            w, h = Image.open(Path(sc.file) / s.file).size
+            assert 0 <= c.x and 0 <= c.y and c.x + c.w <= w and c.y + c.h <= h, (app.id, s.file, c.name)

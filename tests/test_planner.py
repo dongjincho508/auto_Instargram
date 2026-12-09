@@ -95,24 +95,24 @@ def test_hook_hints_valid_and_skip_recent4(apps, cfg):
         assert hints[i] not in hints[max(0, i - 4):i]
 
 
-def test_formats_rotate_per_app_and_need_screens():
-    from agent.models import AppProfile, Scenario
-    def app(i, kind):
-        return AppProfile(id=i, name=i, package=i, audience="a", problems=["p"], features=["f"],
-                          banned_phrases=[], tone="t", music_mood="calm", link="https://x.y",
-                          scenarios=[Scenario(id=f"{i}-s", kind=kind, file="x", shows="s",
-                                              **({"screens": [{"file": "a.png", "shows": "a"}]}
-                                                 if kind == "screens" else {}))])
-    apps = {"a": app("a", "screens"), "b": app("b", "screens"), "w": app("w", "web")}
-    cfg = Config(slots_per_week=5)
-    history: list = []
-    seen: dict[str, list[str]] = {"a": [], "b": [], "w": []}
-    for wk in ["2026-W50", "2026-W51", "2026-W52"]:
-        plan = plan_week(apps, cfg, wk, history)
-        history += plan
-        for s in plan:
-            seen[s.app_id].append(s.format)
-    assert set(seen["w"]) == {"demo"}
-    for i in ("a", "b"):
-        f = seen[i]
-        assert len(set(f[:5])) == len(f[:5]), f   # no repeat before all five are used
+def test_pillars_follow_weekly_mix(apps, cfg):
+    plan = plan_week(apps, cfg, "2026-W50", [])
+    assert [s.pillar for s in plan] == ["news", "list", "list", "dont", "relate"]
+
+
+def test_app_without_pillar_is_skipped_for_it(apps, cfg):
+    for a in apps.values():
+        a.pillars = ["list"]
+    apps["drugalert"].pillars = ["list", "relate"]
+    plan = plan_week(apps, cfg, "2026-W50", [])
+    assert [s.app_id for s in plan if s.pillar == "relate"] == ["drugalert"]
+    assert not any(s.pillar in ("news", "dont") for s in plan)
+
+
+def test_old_plan_rows_load_as_list_pillar(apps, cfg):
+    old = {"week": "2026-W49", "index": 0, "day": "mon", "app_id": "pickit", "problem": "p",
+           "scenario_id": "pickit-web", "hook_formula_hint": "h", "format": "quiz"}
+    history = [PlanSlot(**json.loads(json.dumps(old)))]
+    assert history[0].pillar == "list"
+    plan = plan_week(apps, cfg, "2026-W50", history)
+    assert plan[0].app_id != "pickit"

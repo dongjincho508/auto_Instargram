@@ -10,3 +10,4 @@ __pycache__/
 *.apk
 runs/apks/
 preview/
+.superpowers/

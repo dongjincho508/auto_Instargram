@@ -1,223 +1,128 @@
 import json
-import subprocess
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
+import agent.storyboard as SBM
 from agent.compose import probe
 from agent.config import Config
-from agent.models import AppProfile, ReelDraft, Scenario
+from agent.ideas import IdeaSet
+from agent.models import IdeaCandidate, Scene, Storyboard
 from agent.produce import Deps, produce_week
 from agent.voice import FakeTTS
+from tests.fakes import FakeClaude
+from tests.sb_fixtures import app_with_crops
 
 ROOT = Path(__file__).parent.parent
-GOOD = (ROOT / "tests/fixtures/drafts/good.json").read_text(encoding="utf-8")
+WEEK = "2026-W50"
 
 
-class CountingClient:
-    def __init__(self):
-        self.count = 0
-        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=self._parse))
-
-    def _parse(self, **kwargs):
-        self.count += 1
-        return SimpleNamespace(stop_reason="end_turn", stop_details=None,
-                               parsed_output=ReelDraft(**json.loads(GOOD)))
+def idea(title="약 봉투 3가지만 보면 돼요", total=82):
+    return IdeaSet(candidates=[IdeaCandidate(
+        title=title, gist="g", share_to="부모님", save_reason="r", app_link="l", needs_source=False,
+        scores={"share": 30, "save": 25, "hook": 20, "fresh": 5, "app": total - 80})])
 
 
-def fake_rec(scenario, out):
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
-                    "testsrc=size=320x240:rate=10:duration=1", "-pix_fmt", "yuv420p", str(out)],
-                   check=True)
-    return out
+def short_sb(title="약 봉투, 3가지만 보세요"):
+    return Storyboard(caption="약 봉투 세 가지만 보면 됩니다.\n\n저장해 두세요.",
+                      hashtags=["#부모님약", "#복약관리", "#약봉투"],
+                      scenes=[Scene(template="title", title=title, spoken="약 봉투, 세 가지만 보세요."),
+                              Scene(template="point", number="1", title="식전인지 식후인지", spoken="첫째, 식전 식후."),
+                              Scene(template="cta", title="샘플앱", body="프로필 링크에서 받기", spoken="링크에서 받아요.")])
 
 
-def boom(scenario, out):
-    raise RuntimeError("브라우저 죽음")
-
-
-def make_app(i, kind="web"):
-    return AppProfile(
-        id=i, name=i, package=f"com.{i}", audience="a", problems=["p1", "p2"], features=["f"],
-        banned_phrases=["치료"], tone="t", music_mood="calm", link="https://x.y",
-        scenarios=[Scenario(id=f"{i}-s", kind=kind, file="x", shows="s")],
-    )
+@pytest.fixture(autouse=True)
+def no_gate(monkeypatch):
+    # The storyboard gate has its own tests; here a short storyboard keeps rendering fast.
+    monkeypatch.setattr(SBM, "check_storyboard", lambda *a, **k: (0.0, []))
 
 
 @pytest.fixture
 def apps():
-    return {"pickit": make_app("pickit"), "drugalert": make_app("drugalert")}
+    return {"sample": app_with_crops()}
 
 
-@pytest.fixture
-def cfg(tmp_path):
-    return Config(slots_per_week=2, runs_dir=str(tmp_path / "runs"), skills_dir=str(ROOT / ".claude/skills"))
+def cfg_for(tmp_path, pillars=("list",)):
+    return Config(weekly_pillars=list(pillars), slots_per_week=len(pillars), runs_dir=str(tmp_path / "runs"),
+                  skills_dir=str(ROOT / ".claude/skills"))
 
 
-@pytest.fixture
-def deps():
-    return Deps(client=CountingClient(), tts=FakeTTS(),
-                recorders={"web": fake_rec, "android": fake_rec, "mockup": fake_rec},
-                apk_token="")
+def run(tmp_path, apps, items, pillars=("list",)):
+    client = FakeClaude(items)
+    res = produce_week(cfg_for(tmp_path, pillars), WEEK, Deps(client=client, tts=FakeTTS()), ["sample"], apps=apps)
+    return res, client, tmp_path / "runs" / WEEK
 
 
-def run(cfg, deps, apps, **kw):
-    return produce_week(cfg, "2026-W50", deps, ["pickit", "drugalert"], apps=apps, **kw)
-
-
-def test_all_done_outputs(cfg, deps, apps, tmp_path):
-    res = run(cfg, deps, apps)
-    assert len(res) == 2 and all(r.status == "done" for r in res)
-    wk = tmp_path / "runs/2026-W50"
-    assert (wk / "plan.json").exists()
-    d = next(wk.glob("0-*"))
-    for n in ["slot.json", "reel.json", "voice.wav", "subs.ass", "final.mp4", "cover.jpg", "status.json"]:
+def test_slot_produces_reel_carousel_caption(tmp_path, apps):
+    res, _, wk = run(tmp_path, apps, [idea(), short_sb()])
+    assert [r.status for r in res] == ["done"], res[0].reason
+    d = wk / "0-sample"
+    for n in ["idea.json", "storyboard.json", "final.mp4", "cover.jpg", "caption.txt", "carousel/01.png"]:
         assert (d / n).exists(), n
+    assert len(list((d / "carousel").glob("*.png"))) == 3
     info = probe(d / "final.mp4")
-    assert info["width"] == 1080 and info["height"] == 1920
+    assert (info["width"], info["height"], info["acodec"]) == (1080, 1920, "aac")
+    assert (d / "caption.txt").read_text(encoding="utf-8").endswith("#부모님약 #복약관리 #약봉투\n")
+    r = res[0]
+    assert (r.pillar, r.idea_title, r.idea_score, r.slides) == ("list", "약 봉투 3가지만 보면 돼요", 82, 3)
 
 
-def test_one_failing_slot_does_not_stop_others(cfg, deps, apps):
-    calls = {"n": 0}
-
-    def flaky(s, o):
-        calls["n"] += 1
-        if calls["n"] == 1:
-            raise RuntimeError("x")
-        return fake_rec(s, o)
-
-    deps.recorders["web"] = flaky
-    res = run(cfg, deps, apps)
-    assert {r.status for r in res} == {"done", "failed"}
-    assert any("녹화" in r.reason for r in res if r.status == "failed")
+def test_relate_slot_has_no_carousel(tmp_path, apps):
+    res, _, wk = run(tmp_path, apps, [idea(), short_sb()], pillars=("relate",))
+    assert res[0].status == "done", res[0].reason
+    assert not (wk / "0-sample" / "carousel").exists() and res[0].slides == 0
 
 
-def test_all_failed_status(cfg, deps, apps):
-    deps.recorders["web"] = boom
-    res = run(cfg, deps, apps)
-    assert all(r.status == "failed" for r in res)
+def test_overflow_triggers_one_rewrite(tmp_path, apps):
+    res, client, _ = run(tmp_path, apps, [idea(), short_sb(title="가" * 40), short_sb()])
+    assert res[0].status == "done", res[0].reason
+    assert len(client.calls) == 3
+    assert "title" in client.calls[2]["messages"][0]["content"]
 
 
-def test_rerun_skips_done_slots(cfg, deps, apps):
-    run(cfg, deps, apps)
-    before = deps.client.count
-    res = run(cfg, deps, apps)
-    assert deps.client.count == before
-    assert all(r.status == "done" for r in res)
+def test_overflow_twice_fails_slot(tmp_path, apps):
+    res, client, _ = run(tmp_path, apps, [idea(), short_sb(title="가" * 40), short_sb(title="나" * 40)])
+    assert res[0].status == "failed" and "넘" in res[0].reason
 
 
-def test_rerun_retries_failed(cfg, deps, apps):
-    deps.recorders["web"] = boom
-    run(cfg, deps, apps)
-    deps.recorders["web"] = fake_rec
-    res = run(cfg, deps, apps)
-    assert all(r.status == "done" for r in res)
+def test_idea_none_fails_slot_with_reason(tmp_path, apps):
+    res, _, wk = run(tmp_path, apps, [idea(total=40), idea(total=40)])
+    assert res[0].status == "failed" and res[0].reason.startswith("아이디어 실패")
 
 
-def test_tts_failure_named(cfg, deps, apps):
-    class BadTTS:
-        def synth(self, text, out):
-            raise RuntimeError("quota")
-
-    deps.tts = BadTTS()
-    res = run(cfg, deps, apps)
-    assert all("음성 합성 실패" in r.reason for r in res)
-
-
-def test_summary_written(cfg, deps, apps, tmp_path):
-    run(cfg, deps, apps)
-    text = (tmp_path / "runs/2026-W50/summary.md").read_text(encoding="utf-8")
-    assert "훅 점수" in text
+def test_summary_columns(tmp_path, apps, monkeypatch):
+    import agent.ideas as I
+    monkeypatch.setattr(I, "find_sources", lambda *a, **k: [])
+    res, _, wk = run(tmp_path, apps, [idea(), short_sb()], pillars=("news",))
+    text = (wk / "summary.md").read_text(encoding="utf-8")
+    assert "| 슬롯 | 기둥 | 앱 | 아이디어 제목 | 심사 점수 | 출처 수 | 릴스 길이 | 카드 장수 | 상태 | 사유·참고 |" in text
+    assert "뉴스 출처 없음 → list로 대체" in text
+    assert "| list |" in text and "| 82 |" in text
 
 
-def test_summary_seconds_measured_not_gate_estimate(cfg, deps, apps, tmp_path):
-    res = run(cfg, deps, apps)
-    d = tmp_path / "runs/2026-W50"
-    import re
-    assert re.search(r"\| \d+\.\d \| done", (d / "summary.md").read_text(encoding="utf-8"))
-    from agent.produce import _load_info
-    info = {"seconds": 1.23}
-    for k, v in _load_info(next(d.glob("0-*")) / "reel.json").items():
-        info.setdefault(k, v)
-    assert info["seconds"] == 1.23
+def test_rerun_skips_done_slots(tmp_path, apps):
+    run(tmp_path, apps, [idea(), short_sb()])
+    res, client, _ = run(tmp_path, apps, [])
+    assert res[0].status == "done" and client.calls == []
 
 
-def test_unknown_app_in_reused_plan_fails_slot_only(cfg, deps, apps, tmp_path):
-    run(cfg, deps, apps)
-    d = tmp_path / "runs/2026-W50"
-    (d / "1-drugalert" / "status.json").unlink(missing_ok=True)
-    for f in d.glob("*-*/status.json"):
-        f.unlink()
-    res = produce_week(cfg, "2026-W50", deps, apps={"pickit": apps["pickit"]})
-    assert {r.status for r in res} == {"done", "failed"}
-    assert any("앱 정보 없음" in r.reason for r in res)
+def test_one_failing_slot_does_not_stop_others(tmp_path):
+    apps = {"sample": app_with_crops()}
+    res, _, _ = run(tmp_path, apps, [idea(total=10), idea(total=10), idea(), short_sb()], pillars=("list", "dont"))
+    assert [r.status for r in res] == ["failed", "done"]
 
 
-def test_history_reads_earlier_weeks_only(tmp_path):
-    from agent.produce import _history
-    from agent.models import PlanSlot
-    s = PlanSlot(week="2026-W49", index=0, day="mon", app_id="pickit", problem="p",
-                 scenario_id="x", hook_formula_hint="h")
-    for w in ("2026-W49", "2026-W50"):
-        (tmp_path / w).mkdir()
-        (tmp_path / w / "plan.json").write_text(json.dumps([s.model_dump()]))
-    assert len(_history(tmp_path, "2026-W50")) == 1
-
-
-def test_shipped_files_have_no_machine_typography(cfg, deps, apps, tmp_path):
-    bad = "\u200b\u2014\u201c\u201d"
-    orig = CountingClient._parse
-
-    def parse(self, **kw):
-        r = orig(self, **kw)
-        r.parsed_output.caption = "가" + bad + "나"
-        return r
-
-    CountingClient._parse = parse
-    deps.client = CountingClient()
-    try:
-        res = run(cfg, deps, apps)
-    finally:
-        CountingClient._parse = orig
-    assert all(r.status == "done" for r in res)
-    d = next((tmp_path / "runs/2026-W50").glob("0-*"))
-    for n in ("reel.json", "subs.ass"):
-        text = (d / n).read_text(encoding="utf-8")
-        assert not any(c in text for c in bad), n
-    assert not any(c in (d / "reel.json").read_text(encoding="utf-8") for c in "\u200b\u2014")
-
-
-def test_voice_length_out_of_range_fails_stage(cfg, deps, apps):
-    deps.tts = FakeTTS(spm=100)  # real voice much slower than the gate's estimate
-    res = run(cfg, deps, apps)
-    assert all(r.status == "failed" and "음성 길이" in r.reason for r in res)
-    assert all("범위를 벗어납니다" in r.reason for r in res)
-
-
-def test_voice_length_recorded_in_status(cfg, deps, apps, tmp_path):
-    res = run(cfg, deps, apps)
-    assert all(r.seconds and r.hook_seconds and r.hook_seconds < r.seconds for r in res)
-    d = next((tmp_path / "runs/2026-W50").glob("0-*"))
-    st = json.loads((d / "status.json").read_text(encoding="utf-8"))
-    assert st["seconds"] == res[0].seconds and st["hook_seconds"] == res[0].hook_seconds
-    # rerun (all done) still shows the measured length from status.json
-    run(cfg, deps, apps)
-    assert f"| {res[0].seconds} | done" in (d.parent / "summary.md").read_text(encoding="utf-8")
-
-
-def test_summary_reason_sanitized(tmp_path):
+def test_summary_reason_sanitized():
     from agent.produce import _clean_reason
     out = _clean_reason("a|b\nc\n\n  d " + "x" * 400)
     assert "\n" not in out and "  " not in out and "\\|" in out and len(out) <= 200
 
 
-def _main_env(monkeypatch, tmp_path, apps, results=None):
+def _main_env(monkeypatch, tmp_path, apps):
     import agent.produce as P
     cfg_f = tmp_path / "config.yaml"
-    cfg_f.write_text(f"runs_dir: {tmp_path / 'runs'}\nslots_per_week: 2\nskills_dir: {ROOT / '.claude/skills'}\n", encoding="utf-8")
+    cfg_f.write_text(f"runs_dir: {tmp_path / 'runs'}\nslots_per_week: 1\nweekly_pillars: [list]\n"
+                     f"skills_dir: {ROOT / '.claude/skills'}\n", encoding="utf-8")
     monkeypatch.setattr(P, "load_apps", lambda d: apps)
     monkeypatch.setattr(P, "default_deps", lambda c: None)
     monkeypatch.chdir(tmp_path)
@@ -226,113 +131,12 @@ def _main_env(monkeypatch, tmp_path, apps, results=None):
 
 def test_main_unknown_only_exits_2(monkeypatch, tmp_path, apps, capsys):
     P, cfg_f = _main_env(monkeypatch, tmp_path, apps)
-    assert P.main(["--week", "2026-W50", "--only", "pickit,nope", "--config", str(cfg_f)]) == 2
+    assert P.main(["--week", WEEK, "--only", "sample,nope", "--config", str(cfg_f)]) == 2
     assert "nope" in capsys.readouterr().err
-    assert not (tmp_path / "runs/2026-W50/plan.json").exists()
 
 
 def test_main_no_results_exits_1_and_writes_no_plan(monkeypatch, tmp_path, apps):
-    apps = {"pickit": make_app("pickit")}
-    apps["pickit"].scenarios = []  # nothing plannable
+    apps["sample"].pillars = ["relate"]  # nothing plannable for a list week
     P, cfg_f = _main_env(monkeypatch, tmp_path, apps)
-    assert P.main(["--week", "2026-W50", "--config", str(cfg_f)]) == 1
-    assert not (tmp_path / "runs/2026-W50/plan.json").exists()
-
-
-def test_only_absent_from_saved_plan_warns(cfg, deps, apps, tmp_path, capsys):
-    produce_week(cfg, "2026-W50", deps, ["pickit"], apps=apps)
-    capsys.readouterr()
-    produce_week(cfg, "2026-W50", deps, ["pickit", "drugalert"], apps=apps)
-    err = capsys.readouterr().err
-    assert "drugalert" in err and "plan.json" in err
-
-
-def test_failed_script_saves_last_draft_and_hook(cfg, deps, apps, tmp_path):
-    bad = json.loads(GOOD)
-    bad["hashtags"] = ["#하나"]  # gate fails: hashtags must be exactly 3
-    deps.client.beta.messages.parse = lambda **kw: SimpleNamespace(
-        stop_reason="end_turn", stop_details=None, parsed_output=ReelDraft(**bad))
-    res = run(cfg, deps, apps)
-    assert all(r.status == "failed" for r in res)
-    slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
-    reel = json.loads((slot_dir / "reel.json").read_text(encoding="utf-8"))
-    assert reel["draft"] is None and reel["last_draft"]["hashtags"] == ["#하나"]
-    assert "last_draft" not in reel["gate"]
-    summary = (tmp_path / "runs" / "2026-W50" / "summary.md").read_text(encoding="utf-8")
-    hook = bad["hooks"][bad["chosen"]]["on_screen"]
-    assert hook in summary
-
-
-def test_slideshow_recorder_gets_voice_length(cfg, deps, apps):
-    seen = []
-
-    def slides(scenario, out, seconds=None):
-        seen.append(seconds)
-        return fake_rec(scenario, out)
-
-    deps.recorders["web"] = slides
-    res = run(cfg, deps, apps)
-    assert all(r.status == "done" for r in res)
-    assert seen and all(abs(s - r.seconds) < 0.05 for s, r in zip(seen, res))
-
-
-def test_screens_scenario_needs_no_recorder(cfg, deps, apps, tmp_path):
-    from PIL import Image
-    folder = tmp_path / "shots"
-    folder.mkdir()
-    for i, c in enumerate(["red", "blue"]):
-        Image.new("RGB", (1080, 1920), c).save(folder / f"{i}.png")
-    for a in apps.values():
-        a.scenarios = [Scenario(id=f"{a.id}-s", kind="screens", file=str(folder), shows="s",
-                                screens=[{"file": "0.png", "shows": "a"}, {"file": "1.png", "shows": "b"}])]
-    deps.recorders = {}
-    cfg.formats = ["demo"]
-    res = run(cfg, deps, apps)
-    assert all(r.status == "done" for r in res), [r.reason for r in res]
-    slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
-    assert "\\an5\\pos(540,900)" in (slot_dir / "subs.ass").read_text(encoding="utf-8")
-
-
-def _screens_apps(apps, tmp_path):
-    from PIL import Image
-    folder = tmp_path / "shots"
-    folder.mkdir(exist_ok=True)
-    for i, c in enumerate(["red", "blue"]):
-        Image.new("RGB", (1080, 1920), c).save(folder / f"{i}.png")
-    for a in apps.values():
-        a.scenarios = [Scenario(id=f"{a.id}-s", kind="screens", file=str(folder), shows="s",
-                                screens=[{"file": "0.png", "shows": "a"}, {"file": "1.png", "shows": "b"}])]
-
-
-def _scene_draft():
-    d = json.loads(GOOD)
-    d["beats"][1]["scene"] = "hands holding a weekly pill organizer on a kitchen table"
-    return ReelDraft(**d)
-
-
-def test_scene_format_generates_photos(cfg, deps, apps, tmp_path):
-    from agent.images import FakeImageGen
-    _screens_apps(apps, tmp_path)
-    cfg.formats = ["scene"]
-    deps.images = FakeImageGen()
-    deps.client.beta.messages.parse = lambda **kw: SimpleNamespace(
-        stop_reason="end_turn", stop_details=None, parsed_output=_scene_draft())
-    res = run(cfg, deps, apps)
-    assert all(r.status == "done" for r in res), [r.reason for r in res]
-    assert len(deps.images.prompts) == len(res)
-    slot_dir = next((tmp_path / "runs" / "2026-W50").glob("0-*"))
-    assert (slot_dir / "scenes" / "01.png").exists()
-    assert (slot_dir / "raw" / "frames" / "01-scene.png").exists()
-    summary = (tmp_path / "runs" / "2026-W50" / "summary.md").read_text(encoding="utf-8")
-    assert "| scene |" in summary
-
-
-def test_scene_without_image_api_falls_back_with_note(cfg, deps, apps, tmp_path):
-    _screens_apps(apps, tmp_path)
-    cfg.formats = ["scene"]
-    deps.images = None
-    deps.client.beta.messages.parse = lambda **kw: SimpleNamespace(
-        stop_reason="end_turn", stop_details=None, parsed_output=_scene_draft())
-    res = run(cfg, deps, apps)
-    assert all(r.status == "done" for r in res)
-    assert all("스크린샷으로 대신했습니다" in r.reason for r in res)
+    assert P.main(["--week", WEEK, "--config", str(cfg_f)]) == 1
+    assert not (tmp_path / "runs" / WEEK / "plan.json").exists()

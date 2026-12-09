@@ -3,12 +3,18 @@ import os
 import tempfile
 import wave
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, Sequence
 
-from agent.models import Beat
 from agent.quality.ko_text import speak_seconds
 
 SAMPLE_RATE = 24000
+
+
+DEFAULT_HOLD = 1.5  # seconds of silence for a scene with nothing to say
+
+
+class Spoken(Protocol):
+    spoken: str
 
 
 class TTSEngine(Protocol):
@@ -70,8 +76,12 @@ def _write_silence(path: Path, seconds: float) -> None:
         w.writeframes(b"\x00\x00" * round(seconds * SAMPLE_RATE))
 
 
-def synthesize_beats(engine: TTSEngine, beats: list[Beat], out_dir: Path,
+def synthesize_beats(engine: TTSEngine, beats: Sequence[Spoken], out_dir: Path,
                      gap: float = 0.15) -> tuple[Path, list[float]]:
+    """One WAV for all beats (scenes) with a short gap between; returns it and each beat's start.
+
+    A beat with empty `spoken` gets `hold` seconds (default 1.5) of silence instead of speech.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     gap_frames = round(gap * SAMPLE_RATE)
@@ -83,11 +93,15 @@ def synthesize_beats(engine: TTSEngine, beats: list[Beat], out_dir: Path,
         dst.setsampwidth(2)
         dst.setframerate(SAMPLE_RATE)
         for i, beat in enumerate(beats):
-            part = engine.synth(beat.spoken, out_dir / f"beat_{i:02d}.wav")
-            with wave.open(str(part), "rb") as src:
-                if (src.getframerate(), src.getnchannels(), src.getsampwidth()) != (SAMPLE_RATE, 1, 2):
-                    raise ValueError(f"unexpected WAV format from TTS: {part}")
-                frames = src.readframes(src.getnframes())
+            if beat.spoken.strip():
+                part = engine.synth(beat.spoken, out_dir / f"beat_{i:02d}.wav")
+                with wave.open(str(part), "rb") as src:
+                    if (src.getframerate(), src.getnchannels(), src.getsampwidth()) != (SAMPLE_RATE, 1, 2):
+                        raise ValueError(f"unexpected WAV format from TTS: {part}")
+                    frames = src.readframes(src.getnframes())
+            else:
+                hold = getattr(beat, "hold", None) or DEFAULT_HOLD
+                frames = b"\x00\x00" * round(hold * SAMPLE_RATE)
             starts.append(pos / SAMPLE_RATE)
             dst.writeframes(frames)
             pos += len(frames) // 2
