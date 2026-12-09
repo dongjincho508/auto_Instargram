@@ -5,5 +5,7 @@
   "app_id": "pointclock",
   "problem": "시즌 상품을 너무 늦게 준비해서 클릭이 정점일 때 재고가 없던 경험",
   "scenario_id": "pointclock-store-screens",
-  "hook_formula_hint": "10"
+  "hook_formula_hint": "10",
+  "format": "demo",
+  "pillar": "list"
 }

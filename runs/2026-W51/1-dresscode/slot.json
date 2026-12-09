@@ -5,5 +5,7 @@
   "app_id": "dresscode",
   "problem": "아침에 기온만 보고 입었다가 낮에 덥거나 저녁에 추웠던 경험",
   "scenario_id": "dresscode-store-screens",
-  "hook_formula_hint": "7"
+  "hook_formula_hint": "7",
+  "format": "demo",
+  "pillar": "list"
 }
