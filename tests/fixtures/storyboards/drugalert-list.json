@@ -1,0 +1,14 @@
+{
+  "caption": "부모님 약 봉투, 이 네 가지만 보면 됩니다.\n\n저장해 두고 약 받을 때마다 꺼내 보세요.",
+  "hashtags": ["#부모님약", "#복약관리", "#약봉투"],
+  "scenes": [
+    {"template": "title", "kicker": "저장해 두세요", "title": "약 봉투, 3가지만 보면 안 헷갈려요", "spoken": "부모님 약 봉투, 세 가지만 보면 안 헷갈려요."},
+    {"template": "point", "number": "1", "title": "식전인지 식후인지", "body": "봉투 맨 위 줄에 적혀 있어요", "spoken": "첫째, 식전인지 식후인지 맨 위 줄을 봐요."},
+    {"template": "table", "rows": [["표시", "뜻"], ["식전 30분", "밥 먹기 30분 전"], ["식후 즉시", "밥 먹고 바로"], ["취침 전", "자기 직전"]], "spoken": "이 표시들만 알면 돼요."},
+    {"template": "dont", "bad": "약을 한꺼번에 몰아 먹기", "good": "시간 놓치면 다음 번부터 제때", "spoken": "놓쳤다고 두 번 치를 한꺼번에 드시면 안 돼요."},
+    {"template": "chat", "hold": 2.4, "in_carousel": false, "bubbles": [{"side": "right", "text": "엄마 약 먹었어?"}, {"side": "left", "name": "엄마", "text": "응 먹었지"}, {"side": "right", "text": "아침 거 말고 점심 거"}, {"side": "left", "name": "엄마", "text": "…그건 몰라"}]},
+    {"template": "stat", "number": "하루 3번", "title": "가장 흔한 처방 횟수", "spoken": "하루 세 번이면 시간 맞추기가 제일 어려워요."},
+    {"template": "screen", "screen": "01-alarm.png", "crop": "alarm-card", "title": "시간 맞춰 알려 줘요", "spoken": "이 시간들을 알람으로 맞춰 두면 편해요."},
+    {"template": "cta", "title": "약알림", "body": "프로필 링크에서 받기", "spoken": "약 봉투 고민, 프로필 링크에서 덜어 보세요."}
+  ]
+}

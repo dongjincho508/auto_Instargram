@@ -1,0 +1,117 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  width: 1080px; height: 1920px; position: relative; overflow: hidden;
+  background: #FAF7F2; color: #1B2340;
+  font-family: "Pretendard", "WenQuanYi Zen Hei", sans-serif; font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+}
+body.carousel { height: 1350px; }
+h1, h2, p { margin: 0; font-weight: 700; }
+.ln, [data-fit] { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.32; }
+
+.scene { position: absolute; inset: 0; opacity: 0; }
+body.carousel .scene { opacity: 1; visibility: hidden; }
+body.carousel .scene.on { visibility: visible; }
+.scene::before {
+  content: ""; position: absolute; width: 760px; height: 760px; border-radius: 50%;
+  right: -300px; top: -220px; background: rgba(var(--brand-rgb), 0.07);
+}
+.scene::after {
+  content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%;
+  left: -200px; bottom: 120px; background: rgba(var(--brand-rgb), 0.05);
+}
+
+/* 8px grid: every size and gap below is a multiple of 8 except type sizes. */
+.stage {
+  position: absolute; left: 96px; right: 96px; top: 180px; bottom: 480px; z-index: 1;
+  display: flex; flex-direction: column; justify-content: center; gap: 40px;
+}
+body.carousel .stage { top: 112px; bottom: 152px; gap: 32px; }
+
+.kicker {
+  align-self: flex-start; max-width: 100%; white-space: nowrap; overflow: hidden;
+  background: var(--brand); color: #fff; font-size: 40px; padding: 8px 32px; border-radius: 999px;
+}
+body.carousel .kicker { font-size: 34px; }
+.hero { font-size: 104px; letter-spacing: -0.02em; max-height: calc(3 * 1.32em); overflow: hidden; }
+body.carousel .hero { font-size: 96px; }
+.bar { width: 128px; height: 16px; border-radius: 8px; background: var(--brand); }
+.head { font-size: 80px; letter-spacing: -0.02em; max-height: calc(3 * 1.32em); overflow: hidden; }
+body.carousel .head { font-size: 72px; }
+.body { font-size: 52px; color: rgba(27, 35, 64, 0.68); max-height: calc(3 * 1.32em); overflow: hidden; }
+body.carousel .body { font-size: 46px; }
+.body.src { max-height: calc(4 * 1.32em); }
+
+.badge {
+  width: 128px; height: 128px; border-radius: 50%; background: var(--brand); color: #fff;
+  font-size: 64px; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.big {
+  font-size: 216px; color: var(--brand); letter-spacing: -0.03em;
+  white-space: nowrap; overflow: hidden; max-width: 100%;
+}
+body.carousel .big { font-size: 176px; }
+
+.card {
+  display: flex; align-items: center; gap: 32px; padding: 40px 48px; border-radius: 32px;
+  background: #fff; box-shadow: 0 8px 32px rgba(27, 35, 64, 0.08);
+}
+.card .mark { font-size: 64px; line-height: 1; flex: none; }
+.card p { font-size: 52px; line-height: 1.32; max-height: calc(3 * 1.32em); overflow: hidden; }
+body.carousel .card p { font-size: 46px; }
+.card.bad { color: rgba(27, 35, 64, 0.55); }
+.card.bad .mark { color: #D9483B; }
+.card.good { border: 6px solid var(--brand); }
+.card.good .mark { color: var(--brand); }
+
+.grid {
+  width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+  background: #fff; border-radius: 32px; overflow: hidden; box-shadow: 0 8px 32px rgba(27, 35, 64, 0.08);
+}
+.grid td { padding: 24px 24px; font-size: 44px; border-bottom: 2px solid #EFEAE2; vertical-align: middle; }
+body.carousel .grid td { font-size: 40px; }
+.grid td .cell { max-height: calc(3 * 1.32em); overflow: hidden; }
+.grid tr:last-child td { border-bottom: none; }
+.grid tr.th td { background: var(--brand); color: #fff; }
+
+.thread { display: flex; flex-direction: column; gap: 24px; }
+.bubble {
+  max-width: 80%; padding: 24px 40px; border-radius: 40px; font-size: 48px;
+  box-shadow: 0 4px 16px rgba(27, 35, 64, 0.06);
+}
+body.carousel .bubble { font-size: 42px; }
+.bubble p { max-height: calc(3 * 1.32em); overflow: hidden; }
+.bubble.left { align-self: flex-start; background: #fff; border-bottom-left-radius: 8px; }
+.bubble.right { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 8px; }
+.bubble .who { display: block; font-size: 32px; color: rgba(27, 35, 64, 0.5); margin-bottom: 8px; }
+
+.shot { align-self: center; max-width: 100%; }
+.shot img {
+  display: block; max-width: 100%; max-height: 824px; border-radius: 40px;
+  box-shadow: 0 24px 64px rgba(27, 35, 64, 0.18);
+}
+body.carousel .shot img { max-height: 720px; }
+
+.t-cta .stage { align-items: center; text-align: center; }
+.icon { width: 224px; height: 224px; border-radius: 56px; box-shadow: 0 16px 48px rgba(27, 35, 64, 0.16); }
+.name { font-size: 88px; max-height: calc(2 * 1.32em); overflow: hidden; }
+body.carousel .name { font-size: 76px; }
+.pill {
+  background: var(--brand); color: #fff; font-size: 44px; padding: 24px 56px; border-radius: 999px;
+  white-space: nowrap; overflow: hidden; max-width: 100%;
+}
+
+/* Spoken-line subtitle: right above the bottom safe area. */
+.subtitle {
+  position: absolute; left: 96px; right: 96px; bottom: 320px; z-index: 2;
+  font-size: 40px; text-align: center; padding: 16px 32px; border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 16px rgba(27, 35, 64, 0.06);
+  max-height: calc(2 * 1.32 * 40px + 32px); overflow: hidden;
+}
+.handle, .folio { display: none; }
+body.carousel .handle, body.carousel .folio {
+  display: block; position: absolute; bottom: 64px; font-size: 28px; color: rgba(27, 35, 64, 0.45); z-index: 1;
+}
+body.carousel .handle { left: 96px; }
+body.carousel .folio { right: 96px; }
