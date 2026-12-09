@@ -27,6 +27,7 @@ body.carousel .scene.on { visibility: visible; }
   position: absolute; left: 96px; right: 96px; top: 180px; bottom: 480px; z-index: 1;
   display: flex; flex-direction: column; justify-content: center; gap: 40px;
 }
+.stage > * { flex-shrink: 0; }
 body.carousel .stage { top: 112px; bottom: 152px; gap: 32px; }
 
 .kicker {

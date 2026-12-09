@@ -93,6 +93,15 @@ class Source(BaseModel):
     quote: str
 
 
+class Scores(BaseModel):
+    """Judge scores: share 30, save 25, hook 25, fresh 10, app fit 10."""
+    share: int = 0
+    save: int = 0
+    hook: int = 0
+    fresh: int = 0
+    app: int = 0
+
+
 class IdeaCandidate(BaseModel):
     title: str
     gist: str
@@ -101,13 +110,12 @@ class IdeaCandidate(BaseModel):
     app_link: str
     needs_source: bool
     source_urls: list[str] = []
-    # share / save / hook / fresh / app
-    scores: dict[str, int]
+    scores: Scores
     notes: str = ""
 
     @property
     def total(self) -> int:
-        return sum(self.scores.values())
+        return sum(self.scores.model_dump().values())
 
 
 class IdeaBrief(BaseModel):

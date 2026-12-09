@@ -70,3 +70,17 @@ def test_screen_scene_uses_crop(tmp_path):
 def test_long_stat_number_shrinks_instead_of_overflowing(tmp_path):
     stat = Scene(template="stat", number="하루 12번까지", title="설명", spoken="설명")
     render_carousel(short(TITLE, stat, POINT, POINT, POINT), app_with_crops(), tmp_path / "c")  # no Overflow
+
+
+def _crowded_chat(title=""):
+    text = "이건 스물네 글자쯤 되는 꽤 긴 말풍선 문장입니다"[:24]
+    return Scene(template="chat", title=title, hold=2.0,
+                 bubbles=[Bubble(side="left" if k % 2 else "right", text=text) for k in range(6)])
+
+
+def test_scene_that_spills_out_of_stage_is_caught(tmp_path):
+    title = "대화가 길어지면"
+    with pytest.raises(Overflow) as e:
+        render_carousel(short(TITLE, _crowded_chat(title), POINT, POINT, POINT), app_with_crops(), tmp_path / "c")
+    assert {"scene": 1, "field": "scene"} in e.value.items
+    assert {"scene": 1, "field": "title"} not in e.value.items

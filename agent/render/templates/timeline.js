@@ -72,5 +72,15 @@ window.overflow = function () {
       out.push({scene: +el.closest(".scene").dataset.i, field: el.dataset.fit});
     }
   });
+  // The whole scene must fit its content area too (layout offsets ignore animation transforms).
+  document.querySelectorAll(".stage").forEach(st => {
+    const kids = [...st.children];
+    if (!kids.length) return;
+    const top = Math.min(...kids.map(k => k.offsetTop));
+    const bottom = Math.max(...kids.map(k => k.offsetTop + k.offsetHeight));
+    if (top < -1 || bottom > st.clientHeight + 1) {
+      out.push({scene: +st.closest(".scene").dataset.i, field: "scene"});
+    }
+  });
   return out;
 };

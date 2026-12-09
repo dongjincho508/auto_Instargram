@@ -84,7 +84,14 @@ def _stage(name: str, fn):
 
 
 def _overflow_feedback(e: Overflow) -> list[str]:
-    return [f"{i['scene'] + 1}번째 장면의 {i['field']} 글자가 화면 칸을 넘칩니다. 더 짧게 줄이세요" for i in e.items]
+    out = []
+    for i in e.items:
+        if i["field"] == "scene":
+            out.append(f"{i['scene'] + 1}번째 장면 내용이 화면에 다 들어가지 않습니다. "
+                       "말풍선·표 행 수나 글자 수를 줄이세요")
+        else:
+            out.append(f"{i['scene'] + 1}번째 장면의 {i['field']} 글자가 화면 칸을 넘칩니다. 더 짧게 줄이세요")
+    return out
 
 
 def _caption_text(sb: Storyboard) -> str:
