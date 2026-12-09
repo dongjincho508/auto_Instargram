@@ -36,10 +36,16 @@ scenarios:
   shows: '앱 스토어 스크린샷(얼굴 사진이 없는 화면만): 안전한 대화, AI 소개글, 아는 사람 피하기, 본인인증'
   screens:
   - file: 03-chat.png
+    crops:
+    - {name: chat, x: 120, y: 400, w: 840, h: 1440}
     shows: 서두르지 않는 안전한 대화. 처음 3일은 대화 속 연락처가 자동으로 가려진다
   - file: 05-ai-intro.png
+    crops:
+    - {name: ai-intro, x: 120, y: 400, w: 840, h: 1440}
     shows: 소개글이 막막할 때 고른 항목으로 AI가 자기소개 초안을 써 준다
   - file: 06-contacts.png
+    crops:
+    - {name: hide-contacts, x: 120, y: 400, w: 840, h: 1100}
     shows: 아는 사람 피하기. 내 연락처에 있는 사람과는 서로 보이지 않게 한다
   - file: 07-welcome.png
     shows: 모든 회원이 휴대폰 본인인증을 한다. 만 19세 이상, 1인 1계정, 운영팀이 사진을 직접 확인한다

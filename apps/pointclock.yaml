@@ -32,10 +32,16 @@ scenarios:
   shows: '앱 스토어 스크린샷: 시즌 알림, 쉬운 말 도움말, 이번 주 실행 목록, 역산 일정'
   screens:
   - file: 01-alerts.png
+    crops:
+    - {name: alert-types, x: 0, y: 520, w: 1320, h: 690}
     shows: 알림 설정. 내 시즌 검색어가 최근 7일 평균보다 급상승할 때, 광고 시작 3일 전, 준비 마감 7일 전에 알려 준다
   - file: 03-help.png
+    crops:
+    - {name: surge-help, x: 0, y: 1960, w: 1320, h: 880}
     shows: 급상승 도움말. '어제 갑자기 평소보다 훨씬 많은 사람이 이 낱말을 찾아봤다는 뜻'처럼 쉬운 말로 설명한다
   - file: 04-list.png
+    crops:
+    - {name: weekly-list, x: 0, y: 200, w: 1320, h: 1300}
     shows: 이번 주 실행 목록. '추석 선물세트 소싱 업체 3곳 비교'처럼 날짜별 할 일을 예정·진행·완료로 관리한다
   - file: 06-schedule-help.png
     shows: 역산 일정 도움말. 소싱→촬영→상세페이지→등록→광고 순서로 마감일부터 날짜를 거꾸로 계산해 준다

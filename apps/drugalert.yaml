@@ -38,12 +38,22 @@ scenarios:
   shows: '앱 스토어 스크린샷: 알람 화면, 간편 모드, 약 목록, 약 정보, 복용 기록'
   screens:
   - file: 01-alarm.png
+    crops:
+    - {name: alarm-card, x: 0, y: 340, w: 1080, h: 1080}
     shows: 알람 화면. '오전 8:10 약 드실 시간이에요'와 함께 약 사진과 이름을 크게 보여 주고, 큰 버튼으로 '먹었어요'와 '안 먹었어요'를 고른다
   - file: 02-simple-mode.png
+    crops:
+    - {name: simple-mode, x: 0, y: 380, w: 1080, h: 1420}
     shows: 어르신도 쉬운 간편 모드. 지금 드실 약과 시각이 크게 나오고, 큰 버튼 두 개로 먹었는지만 누른다
   - file: 03-meds.png
+    crops:
+    - {name: meds-list, x: 0, y: 380, w: 1080, h: 1220}
     shows: 내 약 관리 목록. '처방전 촬영' 버튼으로 약을 한 번에 등록하고, 약마다 복용 횟수와 알람 시각이 정리돼 있다
   - file: 04-drug-info.png
+    crops:
+    - {name: drug-info, x: 0, y: 380, w: 1080, h: 1270}
     shows: 약 정보 화면. 약의 효능·부작용·복용 방법·주의사항을 쉬운 말로 보여 준다(효과를 약속하지 않는다)
   - file: 05-history.png
+    crops:
+    - {name: history, x: 0, y: 380, w: 1080, h: 1260}
     shows: 복용 기록. 최근 7일 복용률과 연속으로 다 먹은 날, 오늘 먹은 약과 놓친 약, 달력으로 날마다 기록을 본다

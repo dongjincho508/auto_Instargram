@@ -30,12 +30,18 @@ scenarios:
   shows: '앱 스토어 스크린샷: 홈 화면 위젯 옷차림 추천, 오늘의 코디, 위젯 4종, 성별 맞춤, 다크 모드'
   screens:
   - file: shot1.png
+    crops:
+    - {name: home-widgets, x: 60, y: 560, w: 960, h: 1160}
     shows: 홈 화면 위젯에서 바로 보는 오늘의 옷차림. 날씨 옆에 아우터·상의·하의·신발 추천이 나온다
   - file: shot2.png
+    crops:
+    - {name: today-outfit, x: 60, y: 560, w: 960, h: 1300}
     shows: '''오늘은, 트렌치코트.'' 체감온도에 맞춘 오늘의 코디(트렌치코트, 니트, 슬랙스, 첼시부츠)'
   - file: shot3.png
     shows: 취향대로 고르는 위젯 네 가지(클래식·미니멀·컴팩트·스트립)
   - file: shot4.png
+    crops:
+    - {name: style-list, x: 60, y: 560, w: 960, h: 1300}
     shows: 남성·여성 스타일에 맞게. 같은 18도라도 다른 옷을 추천한다
   - file: shot5.png
     shows: 다크 모드도 깔끔하게. 기온과 날씨에 따라 위젯 색이 바뀐다
