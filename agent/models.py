@@ -87,41 +87,6 @@ class PlanSlot(BaseModel):
     pillar: str = "list"
 
 
-class Hook(BaseModel):
-    formula: str
-    spoken: str
-    on_screen: str
-
-
-class Card(BaseModel):
-    """A designed text card drawn in the app's brand color.
-
-    statement: title only. list: title + up to 4 items. compare: title + [before, after].
-    quiz: title (the question) + [option A, option B].
-    """
-    style: Literal["statement", "list", "compare", "quiz"]
-    title: str
-    items: list[str] = []
-
-
-class Beat(BaseModel):
-    spoken: str
-    on_screen: str
-    # What is shown under this beat (screens scenarios only); first match wins: scene, card, screen.
-    screen: int | None = None
-    card: Card | None = None
-    # English prompt for an AI-generated situation photo (no text, no visible faces).
-    scene: str | None = None
-
-
-class ReelDraft(BaseModel):
-    hooks: list[Hook]
-    chosen: int
-    beats: list[Beat]
-    caption: str
-    hashtags: list[str]
-
-
 class Source(BaseModel):
     url: str
     title: str
@@ -183,15 +148,6 @@ class Storyboard(BaseModel):
     hashtags: list[str]
 
 
-class GateResult(BaseModel):
-    passed: bool
-    hook_score: float
-    total_seconds: float
-    reasons: list[str]
-    # The last draft that failed, kept so a failed slot can be diagnosed.
-    last_draft: ReelDraft | None = None
-
-
 class SlotResult(BaseModel):
     slot: PlanSlot
     status: Literal["done", "failed", "skipped"]
@@ -199,3 +155,8 @@ class SlotResult(BaseModel):
     attempts: int = 0
     seconds: float | None = None
     hook_seconds: float | None = None
+    pillar: str = ""
+    idea_title: str = ""
+    idea_score: int | None = None
+    sources: int = 0
+    slides: int = 0

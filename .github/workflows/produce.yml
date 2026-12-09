@@ -69,7 +69,6 @@ jobs:
         run: pip install -e '.[dev]'
 
       - name: Install Playwright chromium
-        if: ${{ inputs.live_recording }}
         run: python -m playwright install --with-deps chromium
 
       - name: Install Maestro
@@ -110,6 +109,9 @@ jobs:
           path: |
             runs/**/final.mp4
             runs/**/cover.jpg
+            runs/**/carousel/*.png
+            runs/**/caption.txt
+            runs/**/idea.json
             runs/**/summary.md
           retention-days: 14
           if-no-files-found: warn

@@ -1,32 +1,35 @@
-"""Weekly production orchestrator: plan -> script -> voice -> record -> compose."""
+"""Weekly production orchestrator: plan -> idea -> storyboard -> voice -> motion render -> caption."""
 import argparse
-import inspect
 import json
 import os
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from agent.compose import TAIL, build_ass, compose_reel, fit_video, probe
-from agent.images import ImageGen, ImagenGen
-from agent.record.screens import caption_layout, screens_video
+from agent.compose import TAIL, mux_reel, probe
 from agent.config import Config, load_apps, load_config
-from agent.models import AppProfile, PlanSlot, Scenario, SlotResult
+from agent.ideas import pick_idea, recent_titles
+from agent.models import AppProfile, IdeaBrief, PlanSlot, Scenario, SlotResult, Storyboard
 from agent.planner import plan_week
-from agent.scriptwriter import write_reel
+from agent.render.motion import Overflow, render_carousel, render_reel
+from agent.storyboard import write_storyboard
 from agent.voice import GoogleTTS, TTSEngine, synthesize_beats
+
+CAPTION_LINT = Path(".claude/skills/ig-caption/caption.py")
+DOWNGRADE_NOTE = "뉴스 출처 없음 → list로 대체"
 
 
 @dataclass
 class Deps:
     client: object
     tts: TTSEngine
+    # Live recorders (web/android/mockup). Every app now uses store screens through the motion renderer;
+    # these stay available for scenarios of those kinds.
     recorders: dict[str, Callable] = field(default_factory=dict)
     apk_token: str = ""
-    # AI scene photos; None = no image API, scene beats fall back to their screenshot.
-    images: ImageGen | None = None
 
 
 def default_deps(cfg: Config) -> Deps:
@@ -50,15 +53,8 @@ def default_deps(cfg: Config) -> Deps:
     def mockup(sc: Scenario, out: Path, seconds: float | None = None) -> Path:
         return mockup_video(Path(sc.file), seconds or 45.0, out)
 
-    images = None
-    try:
-        images = ImagenGen(cfg.image_model, cfg.image_location)
-    except Exception as e:  # noqa: BLE001 - no credentials or library: run without AI photos
-        print(f"AI 이미지 생성을 쓸 수 없어 스크린샷으로 대신합니다: {e}", file=sys.stderr)
-
     return Deps(client=anthropic.Anthropic(), tts=GoogleTTS(cfg.tts_voice, cfg.tts_speaking_rate),
-                recorders={"web": web, "android": android, "mockup": mockup}, apk_token=token,
-                images=images)
+                recorders={"web": web, "android": android, "mockup": mockup}, apk_token=token)
 
 
 class StageError(Exception):
@@ -81,97 +77,101 @@ def _history(runs: Path, week: str) -> list[PlanSlot]:
 def _stage(name: str, fn):
     try:
         return fn()
+    except StageError:
+        raise
     except Exception as e:  # noqa: BLE001 - slot isolation
         raise StageError(f"{name} 실패: {e}") from e
 
 
-def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps) -> tuple[SlotResult, dict]:
-    info: dict = {}
-    attempts = 0
+def _overflow_feedback(e: Overflow) -> list[str]:
+    return [f"{i['scene'] + 1}번째 장면의 {i['field']} 글자가 화면 칸을 넘칩니다. 더 짧게 줄이세요" for i in e.items]
+
+
+def _caption_text(sb: Storyboard) -> str:
+    return sb.caption.strip() + "\n\n" + " ".join(sb.hashtags) + "\n"
+
+
+def _lint_caption(path: Path) -> list[str]:
+    """FAIL lines from the ig-caption linter; a missing or broken linter is a note, not a failure."""
+    if not CAPTION_LINT.exists():
+        return ["캡션 검사기를 찾을 수 없습니다"]
+    r = subprocess.run([sys.executable, str(CAPTION_LINT), str(path), "--json"], capture_output=True, text=True)
     try:
-        scenario = next((s for s in app.scenarios if s.id == slot.scenario_id), None)
-        if scenario is None:
-            raise StageError(f"시나리오 없음: {slot.scenario_id}")
-        draft, gate, attempts = _stage("대본 작성", lambda: write_reel(deps.client, cfg, app, slot))
-        info = {"gate": gate.model_dump(exclude={"last_draft"}), "attempts": attempts}
-        if draft is None:
-            last = gate.last_draft.model_dump() if gate.last_draft else None
-            info["hook"] = _hook_text(last)
-            _write_json(d / "reel.json", {"draft": None, "last_draft": last, **info})
-            return SlotResult(slot=slot, status="failed", attempts=attempts,
-                              reason="대본 작성 실패: " + "; ".join(gate.reasons)), info
-        _write_json(d / "reel.json", {"draft": draft.model_dump(), **info})
-        voice, starts = _stage("음성 합성", lambda: synthesize_beats(deps.tts, draft.beats, d))
-        total = _stage("음성 합성", lambda: starts[-1] + _last_len(voice, starts))
-        seconds = round(total + TAIL, 1)
-        hook_seconds = round(starts[1], 1) if len(starts) > 1 else seconds
-        info["seconds"] = seconds
-        info["hook_seconds"] = hook_seconds
-        if not cfg.min_seconds <= total + TAIL <= cfg.max_seconds:
-            raise StageError(f"음성 길이 {seconds:.1f}초가 {cfg.min_seconds}~{cfg.max_seconds}초 범위를 벗어납니다")
-        raw = d / "raw" / "raw.mp4"
-        raw.parent.mkdir(exist_ok=True)
-        layout = None
-        notes: list[str] = []
-        if scenario.kind == "screens":
-            scenes = _make_scenes(deps.images, draft.beats, cfg.max_scene_images, d / "scenes", notes)
-            raw = _stage("화면 구성", lambda: screens_video(
-                scenario, app.name, draft.beats, starts, total + TAIL, raw, scenes))
-            layout = caption_layout(draft.beats)
-        else:
-            raw = _stage("녹화", lambda: _record(deps.recorders[scenario.kind], scenario, raw, total + TAIL))
+        checks = json.loads(r.stdout).get("checks", [])
+    except json.JSONDecodeError:
+        return [f"캡션 검사 실행 실패: {r.stderr.strip()[-200:]}"]
+    return [f"캡션 {c['check']}: {c.get('detail', '')}" for c in checks if c.get("status") == "FAIL"]
+
+
+def _render(cfg: Config, app: AppProfile, slot: PlanSlot, brief: IdeaBrief, sb: Storyboard, d: Path,
+            deps: Deps) -> tuple[Storyboard, Path, list[float], float, int]:
+    """Voice + carousel + reel; one storyboard rewrite when text overflows. Returns what was rendered."""
+    for attempt in range(2):
+        voice, starts = _stage("음성 합성", lambda: synthesize_beats(deps.tts, sb.scenes, d))
+        total = probe(voice)["duration"]
+        try:
+            slides = 0
+            shutil.rmtree(d / "carousel", ignore_errors=True)  # no slides left over from an earlier draft
+            if brief.pillar != "relate":
+                slides = len(render_carousel(sb, app, d / "carousel"))
+            render_reel(sb, app, starts, total + TAIL, d / "motion.mp4")
+            return sb, voice, starts, total, slides
+        except Overflow as e:
+            if attempt == 1:
+                raise StageError("렌더 실패: 글자가 화면을 넘칩니다 - " + "; ".join(_overflow_feedback(e)))
+            new, reasons, _ = _stage("대본 수정", lambda: write_storyboard(
+                deps.client, cfg, app, slot, brief, feedback=_overflow_feedback(e), previous=sb))
+            if new is None:
+                raise StageError("대본 수정 실패: " + "; ".join(reasons))
+            sb = new
+            _write_json(d / "storyboard.json", sb.model_dump(mode="json"))
+        except Exception as e:  # noqa: BLE001
+            raise StageError(f"렌더 실패: {e}") from e
+    raise AssertionError("unreachable")
+
+
+def _make_slot(cfg: Config, app: AppProfile, slot: PlanSlot, d: Path, deps: Deps,
+               recent: list[str]) -> SlotResult:
+    res = SlotResult(slot=slot, status="failed", pillar=slot.pillar)
+    notes: list[str] = []
+    try:
+        brief = _stage("아이디어", lambda: pick_idea(deps.client, cfg, app, slot, recent))
+        if brief is None:
+            raise StageError("아이디어 실패: 기준을 넘은 후보가 없습니다")
+        _write_json(d / "idea.json", brief.model_dump(mode="json"))
+        res.pillar, res.idea_title = brief.pillar, brief.idea.title
+        res.idea_score, res.sources = brief.idea.total, len(brief.sources)
+        if brief.downgraded:
+            notes.append(DOWNGRADE_NOTE)
+
+        sb, reasons, attempts = _stage("대본 작성", lambda: write_storyboard(deps.client, cfg, app, slot, brief))
+        res.attempts = attempts
+        if sb is None:
+            raise StageError("대본 작성 실패: " + "; ".join(reasons))
+        _write_json(d / "storyboard.json", sb.model_dump(mode="json"))
+
+        sb, voice, starts, total, res.slides = _render(cfg, app, slot, brief, sb, d, deps)
+        res.seconds = round(total + TAIL, 1)
+        res.hook_seconds = round(starts[1], 1) if len(starts) > 1 else res.seconds
 
         def compose():
-            fitted = fit_video(raw, total + 0.3, d / "fitted.mp4")
-            ass = d / "subs.ass"
-            ass.write_text(build_ass(draft.beats, starts, total, layout=layout), encoding="utf-8")
             music = Path("assets/music") / f"{app.music_mood}.mp3"
-            final = compose_reel(fitted, voice, music, ass, d / "final.mp4")
+            final = mux_reel(d / "motion.mp4", voice, music, d / "final.mp4")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1.0", "-i", str(final),
                             "-frames:v", "1", "-q:v", "2", str(d / "cover.jpg")],
                            check=True, capture_output=True)
 
         _stage("합성", compose)
-        return SlotResult(slot=slot, status="done", attempts=attempts, reason="; ".join(notes),
-                          seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
+        caption = d / "caption.txt"
+        caption.write_text(_caption_text(sb), encoding="utf-8")
+        notes += _lint_caption(caption)
+        res.status = "done"
     except StageError as e:
-        return SlotResult(slot=slot, status="failed", attempts=attempts, reason=str(e),
-                          seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
+        notes.insert(0, str(e))
     except Exception as e:  # noqa: BLE001
-        return SlotResult(slot=slot, status="failed", attempts=attempts, reason=f"제작 실패: {e}",
-                          seconds=info.get("seconds"), hook_seconds=info.get("hook_seconds")), info
-
-
-def _make_scenes(images: ImageGen | None, beats, limit: int, out_dir: Path, notes: list[str]) -> dict[int, Path]:
-    """Generate the scene photos; a failure only drops that photo (the beat shows its screenshot)."""
-    wanted = [(i, b.scene) for i, b in enumerate(beats) if b.scene][:limit]
-    if not wanted:
-        return {}
-    if images is None:
-        notes.append(f"AI 이미지 {len(wanted)}장을 만들 수 없어 스크린샷으로 대신했습니다")
-        return {}
-    scenes: dict[int, Path] = {}
-    for i, prompt in wanted:
-        target = out_dir / f"{i:02d}.png"
-        if target.exists():  # re-run of the same slot: keep the photo already paid for
-            scenes[i] = target
-            continue
-        try:
-            scenes[i] = images.generate(prompt, target)
-        except Exception as e:  # noqa: BLE001
-            notes.append(f"{i + 1}번째 비트 AI 이미지 실패, 스크린샷으로 대신함: {e}")
-    return scenes
-
-
-def _record(recorder, scenario: Scenario, out: Path, seconds: float) -> Path:
-    """Slideshow recorders take the voice length; screen recorders ignore it."""
-    if "seconds" in inspect.signature(recorder).parameters:
-        return recorder(scenario, out, seconds=seconds)
-    return recorder(scenario, out)
-
-
-def _last_len(voice: Path, starts: list[float]) -> float:
-    return probe(voice)["duration"] - starts[-1]
+        notes.insert(0, f"제작 실패: {e}")
+    res.reason = "; ".join(notes)
+    return res
 
 
 def _clean_reason(reason: str, limit: int = 200) -> str:
@@ -179,18 +179,19 @@ def _clean_reason(reason: str, limit: int = 200) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-def _summary(week: str, results: list[SlotResult], infos: dict[int, dict]) -> str:
-    rows = ["| 슬롯 | 앱 | 형식 | 훅 | 훅 점수 | 훅 길이(초) | 길이(초) | 상태 | 사유·참고 |",
-            "|---|---|---|---|---|---|---|---|---|"]
+def _cell(text) -> str:
+    return " ".join(str(text).split()).replace("|", "/")
+
+
+def _summary(week: str, results: list[SlotResult]) -> str:
+    rows = ["| 슬롯 | 기둥 | 앱 | 아이디어 제목 | 심사 점수 | 출처 수 | 릴스 길이 | 카드 장수 | 상태 | 사유·참고 |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
-        i = infos.get(r.slot.index, {})
-        g = i.get("gate", {})
-        hook = " ".join(str(i.get("hook", "")).split()).replace("|", "/")
-        score = f"{g['hook_score']:.0f}" if "hook_score" in g else "-"
-        secs = r.seconds if r.seconds is not None else i.get("seconds", "-")
-        hook_secs = r.hook_seconds if r.hook_seconds is not None else "-"
-        rows.append(f"| {r.slot.index} {r.slot.day} | {r.slot.app_id} | {r.slot.format} | {hook} | {score} | {hook_secs} "
-                    f"| {secs} | {r.status} | {_clean_reason(r.reason)} |")
+        score = r.idea_score if r.idea_score is not None else "-"
+        secs = r.seconds if r.seconds is not None else "-"
+        rows.append(f"| {r.slot.index} {r.slot.day} | {r.pillar or r.slot.pillar} | {r.slot.app_id} "
+                    f"| {_cell(r.idea_title) or '-'} | {score} | {r.sources} | {secs} | {r.slides} "
+                    f"| {r.status} | {_clean_reason(r.reason)} |")
     return f"# {week} 제작 결과\n\n" + "\n".join(rows) + "\n"
 
 
@@ -215,55 +216,28 @@ def produce_week(cfg: Config, week: str, deps: Deps, only_apps: list[str] | None
                   f"저장된 계획을 그대로 사용합니다. 다시 계획하려면 {plan_file}을 삭제하세요.",
                   file=sys.stderr)
 
+    recent = recent_titles(runs, week)
     results: list[SlotResult] = []
-    infos: dict[int, dict] = {}
     for slot in plan:
         d = wk / f"{slot.index}-{slot.app_id}"
         d.mkdir(parents=True, exist_ok=True)
         _write_json(d / "slot.json", slot.model_dump())
         status_f = d / "status.json"
-        reel_f = d / "reel.json"
         if status_f.exists():
             prev = SlotResult(**json.loads(status_f.read_text(encoding="utf-8")))
             if prev.status == "done":
                 results.append(prev)
-                infos[slot.index] = _load_info(reel_f)
-                if prev.seconds is not None:
-                    infos[slot.index]["seconds"] = prev.seconds
                 continue
-        reel_f.unlink(missing_ok=True)  # drop stale draft from an earlier attempt
         if slot.app_id not in apps:
-            res, info = SlotResult(slot=slot, status="failed",
-                                   reason=f"앱 정보 없음: {slot.app_id}"), {}
+            res = SlotResult(slot=slot, status="failed", pillar=slot.pillar, reason=f"앱 정보 없음: {slot.app_id}")
         else:
-            res, info = _make_slot(cfg, apps[slot.app_id], slot, d, deps)
+            res = _make_slot(cfg, apps[slot.app_id], slot, d, deps, recent)
         _write_json(status_f, res.model_dump())
-        for k, v in _load_info(reel_f).items():
-            info.setdefault(k, v)
+        if res.idea_title:
+            recent.append(res.idea_title)
         results.append(res)
-        infos[slot.index] = info
-    (wk / "summary.md").write_text(_summary(week, results, infos), encoding="utf-8")
+    (wk / "summary.md").write_text(_summary(week, results), encoding="utf-8")
     return results
-
-
-def _hook_text(draft: dict | None) -> str:
-    if not draft or not 0 <= draft.get("chosen", -1) < len(draft.get("hooks", [])):
-        return ""
-    return draft["hooks"][draft["chosen"]]["on_screen"]
-
-
-def _load_info(reel_f: Path) -> dict:
-    if not reel_f.exists():
-        return {}
-    data = json.loads(reel_f.read_text(encoding="utf-8"))
-    info = {"gate": data.get("gate", {}), "attempts": data.get("attempts", 0)}
-    if not data.get("draft") and data.get("last_draft"):
-        info["hook"] = _hook_text(data["last_draft"])
-    d = data.get("draft")
-    if d:
-        info["hook"] = d["hooks"][d["chosen"]]["on_screen"]
-        info["seconds"] = data.get("gate", {}).get("total_seconds", "-")
-    return info
 
 
 def main(argv: list[str] | None = None) -> int:
